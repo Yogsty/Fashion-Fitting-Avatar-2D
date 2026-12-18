@@ -1,0 +1,3078 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Virtual Fashion Fitting Avatar 2D",
+    "version": "1.0.0",
+    "description": "Backend REST untuk katalog, avatar, fitting, rekomendasi dan admin MUA. Gunakan README untuk aturan bisnis dan integrasi cookie."
+  },
+  "servers": [{ "url": "http://localhost:5000" }],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Check backend and MySQL",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Health" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "summary": "List active categories",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Category" }
+                    },
+                    "meta": { "$ref": "#/components/schemas/Pagination" }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/dresses/popular": {
+      "get": {
+        "summary": "List popular active dresses",
+        "security": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Popularity" }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": { "windowDays": { "type": "integer" } },
+                      "required": ["windowDays"]
+                    }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/dresses": {
+      "get": {
+        "summary": "List active dresses",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 12
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          {
+            "name": "fittingReady",
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["name", "createdAt", "updatedAt"]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["asc", "desc"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Dress" }
+                    },
+                    "meta": { "$ref": "#/components/schemas/Pagination" }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/dresses/{id}": {
+      "get": {
+        "summary": "Get an active dress",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Dress" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/dresses/{id}/fitting": {
+      "get": {
+        "summary": "Get fitting assets and alignment",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Fitting" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/avatar/preview": {
+      "post": {
+        "summary": "Generate avatar parameters",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Avatar" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AvatarInput" },
+              "example": {
+                "heightCm": 165,
+                "weightKg": 58,
+                "bustCm": 88,
+                "waistCm": 72,
+                "hipCm": 94
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions": {
+      "post": {
+        "summary": "Create or reuse an anonymous session",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Session" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Session" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/sessions/current": {
+      "get": {
+        "summary": "Get current anonymous session",
+        "security": [{ "AnonymousCookie": [] }],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Session" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/fitting-events": {
+      "post": {
+        "summary": "Record an idempotent fitting event",
+        "security": [{ "AnonymousCookie": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Event" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Event" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "422": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EventInput" },
+              "example": {
+                "dressId": 1,
+                "eventType": "fitting_started",
+                "eventKey": "start-example-001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommendations": {
+      "post": {
+        "summary": "Rank eligible dresses",
+        "security": [{ "AnonymousCookie": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Recommendation" }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/RecommendationMeta"
+                    }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RecommendationInput" },
+              "example": {
+                "bustCm": 88,
+                "waistCm": 72,
+                "hipCm": 94,
+                "limit": 12
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/auth/login": {
+      "post": {
+        "summary": "Log in as admin",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Admin" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Login" },
+              "example": {
+                "username": "admin",
+                "password": "example passphrase"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/auth/logout": {
+      "post": {
+        "summary": "Revoke current admin session",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Null" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/auth/me": {
+      "get": {
+        "summary": "Get current admin",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Admin" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/auth/password": {
+      "patch": {
+        "summary": "Change password and revoke all sessions",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Null" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Password" },
+              "example": {
+                "currentPassword": "example passphrase",
+                "newPassword": "example passphrase"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/categories": {
+      "get": {
+        "summary": "List admin categories",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 12
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["active", "inactive"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Category" }
+                    },
+                    "meta": { "$ref": "#/components/schemas/Pagination" }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "post": {
+        "summary": "Create category",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Category" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryInput" },
+              "example": {
+                "name": "Bridal",
+                "slug": "bridal",
+                "status": "active"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/categories/{id}": {
+      "get": {
+        "summary": "Get category",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Category" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "patch": {
+        "summary": "Update category",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Category" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryPatch" },
+              "example": { "description": "Koleksi bridal" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Deactivate category",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "204": { "description": "Resource deactivated or removed" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/dresses": {
+      "get": {
+        "summary": "List admin dresses",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 12
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          {
+            "name": "fittingReady",
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["name", "createdAt", "updatedAt"]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["asc", "desc"] }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["draft", "active", "inactive"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Dress" }
+                    },
+                    "meta": { "$ref": "#/components/schemas/Pagination" }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "post": {
+        "summary": "Create dress",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Dress" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DressInput" },
+              "example": {
+                "name": "Gaun Bridal",
+                "slug": "gaun-bridal",
+                "categoryId": 1,
+                "status": "draft"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/dresses/{id}": {
+      "get": {
+        "summary": "Get admin dress details",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Dress" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "patch": {
+        "summary": "Update dress",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Dress" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DressPatch" },
+              "example": { "status": "active" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Deactivate dress",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "204": { "description": "Resource deactivated or removed" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/dresses/{id}/measurements": {
+      "get": {
+        "summary": "List size variations",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Measurement" }
+                    }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "post": {
+        "summary": "Create size variation",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Measurement" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "422": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MeasurementInput" },
+              "example": {
+                "sizeLabel": "M",
+                "bustCm": 94,
+                "waistCm": 80,
+                "hipCm": 104,
+                "lengthCm": 150,
+                "shoulderCm": 39,
+                "sleeveCm": 0,
+                "bodyFit": {
+                  "bust": {
+                    "minCm": 82,
+                    "maxCm": 90,
+                    "easeCm": 4,
+                    "toleranceCm": 2
+                  },
+                  "waist": {
+                    "minCm": 66,
+                    "maxCm": 76,
+                    "easeCm": 4,
+                    "toleranceCm": 2
+                  },
+                  "hip": {
+                    "minCm": 90,
+                    "maxCm": 100,
+                    "easeCm": 4,
+                    "toleranceCm": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/dresses/{id}/measurements/{measurementId}": {
+      "patch": {
+        "summary": "Update size variation",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          {
+            "name": "measurementId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Measurement" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "422": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MeasurementPatch" },
+              "example": { "lengthCm": 149 }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove size variation",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          {
+            "name": "measurementId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "204": { "description": "Resource deactivated or removed" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/dresses/{id}/images": {
+      "get": {
+        "summary": "List images",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Image" }
+                    }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "post": {
+        "summary": "Upload or replace image",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Image" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "422": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/Upload" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/dresses/{id}/images/{imageId}": {
+      "patch": {
+        "summary": "Update image metadata",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          {
+            "name": "imageId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Image" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ImagePatch" },
+              "example": { "isPrimary": true, "sortOrder": 0 }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove image",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          {
+            "name": "imageId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Cleanup" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/dresses/{id}/anchors": {
+      "get": {
+        "summary": "Get normalized fitting anchors",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Anchors" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "put": {
+        "summary": "Save normalized fitting anchors",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+          },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Anchors" }
+                  },
+                  "required": ["success", "message", "data"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "422": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AnchorsInput" },
+              "example": {
+                "dressImageId": 1,
+                "coordinateSystem": "normalized",
+                "schemaVersion": 1,
+                "anchorPoints": {
+                  "neck": [0.5, 0.08],
+                  "shoulderLeft": [0.3, 0.15],
+                  "shoulderRight": [0.7, 0.15],
+                  "bust": [0.5, 0.24],
+                  "waist": [0.5, 0.38],
+                  "hip": [0.5, 0.49],
+                  "hem": [0.5, 0.95]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/analytics/overview": {
+      "get": {
+        "summary": "Get catalog and visitor statistics",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Overview" },
+                    "meta": { "$ref": "#/components/schemas/Period" }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/analytics/popular-dresses": {
+      "get": {
+        "summary": "Get ranked dress popularity",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Popularity" }
+                    },
+                    "meta": { "$ref": "#/components/schemas/Period" }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/analytics/fitting-trends": {
+      "get": {
+        "summary": "Get daily UTC trends",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Trend" }
+                    },
+                    "meta": { "$ref": "#/components/schemas/Period" }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/analytics/recommendations": {
+      "get": {
+        "summary": "Get recommendation statistics",
+        "security": [{ "AdminCookie": [] }],
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "$ref": "#/components/schemas/RecommendationStats"
+                    },
+                    "meta": { "$ref": "#/components/schemas/Period" }
+                  },
+                  "required": ["success", "message", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": { "const": false },
+          "message": { "type": "string" },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": { "type": "string" },
+                    "message": { "type": "string" }
+                  },
+                  "required": ["field", "message"]
+                }
+              }
+            },
+            "required": ["code"]
+          }
+        },
+        "required": ["success", "message", "error"]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": { "const": "ok" },
+          "database": { "const": "up" }
+        },
+        "required": ["status", "database"]
+      },
+      "Null": { "type": "null" },
+      "Admin": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "username": { "type": "string" },
+          "status": { "type": "string", "enum": ["active", "inactive"] }
+        },
+        "required": ["id", "name", "username", "status"]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "username": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{3,64}$" },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": ["username", "password"],
+        "additionalProperties": false
+      },
+      "Password": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "format": "password",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "newPassword": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 128
+          }
+        },
+        "required": ["currentPassword", "newPassword"],
+        "additionalProperties": false
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "lastActivityAt": { "type": "string", "format": "date-time" },
+          "expiresAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "createdAt", "lastActivityAt", "expiresAt"]
+      },
+      "CategoryInput": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "description": {
+            "anyOf": [
+              { "type": "string", "maxLength": 5000 },
+              { "type": "null" }
+            ]
+          },
+          "status": { "type": "string", "enum": ["active", "inactive"] }
+        },
+        "required": ["name", "slug"],
+        "additionalProperties": false
+      },
+      "CategoryPatch": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "description": {
+            "anyOf": [
+              { "type": "string", "maxLength": 5000 },
+              { "type": "null" }
+            ]
+          },
+          "status": { "type": "string", "enum": ["active", "inactive"] }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "DressInput": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "categoryId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "description": {
+            "anyOf": [
+              { "type": "string", "maxLength": 5000 },
+              { "type": "null" }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "active", "inactive"]
+          }
+        },
+        "required": ["name", "slug", "categoryId"],
+        "additionalProperties": false
+      },
+      "DressPatch": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "categoryId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "description": {
+            "anyOf": [
+              { "type": "string", "maxLength": 5000 },
+              { "type": "null" }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "active", "inactive"]
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "description": {
+            "anyOf": [
+              { "type": "string", "maxLength": 5000 },
+              { "type": "null" }
+            ]
+          },
+          "status": { "type": "string", "enum": ["active", "inactive"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "description",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Dress": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "categoryId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "description": {
+            "anyOf": [
+              { "type": "string", "maxLength": 5000 },
+              { "type": "null" }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "active", "inactive"]
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "category": { "$ref": "#/components/schemas/Category" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Image" }
+          },
+          "measurements": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measurement" }
+          },
+          "fittingReady": { "type": "boolean" }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "categoryId",
+          "description",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "BodyRange": {
+        "type": "object",
+        "properties": {
+          "minCm": { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+          "maxCm": { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+          "easeCm": { "type": "number", "minimum": 0, "maximum": 50 },
+          "toleranceCm": { "type": "number", "minimum": 0, "maximum": 20 }
+        },
+        "required": ["minCm", "maxCm", "easeCm", "toleranceCm"],
+        "additionalProperties": false
+      },
+      "BodyFit": {
+        "type": "object",
+        "properties": {
+          "bust": { "$ref": "#/components/schemas/BodyRange" },
+          "waist": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/BodyRange" },
+              { "type": "null" }
+            ]
+          },
+          "hip": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/BodyRange" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["bust"],
+        "additionalProperties": false
+      },
+      "Image": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "imageType": { "type": "string", "enum": ["catalog", "fitting"] },
+          "imageUrl": { "type": "string", "format": "uri" },
+          "width": { "type": "integer" },
+          "height": { "type": "integer" },
+          "isPrimary": { "type": "boolean" },
+          "sortOrder": { "type": "integer", "minimum": 0, "maximum": 1000 },
+          "storageCleanupPending": { "type": "boolean" }
+        },
+        "required": [
+          "id",
+          "imageType",
+          "imageUrl",
+          "width",
+          "height",
+          "isPrimary",
+          "sortOrder"
+        ]
+      },
+      "ImagePatch": {
+        "type": "object",
+        "properties": {
+          "isPrimary": { "type": "boolean" },
+          "sortOrder": { "type": "integer", "minimum": 0, "maximum": 1000 }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "Upload": {
+        "type": "object",
+        "properties": {
+          "file": { "type": "string", "format": "binary" },
+          "imageType": { "type": "string", "enum": ["catalog", "fitting"] },
+          "isPrimary": { "type": "string", "enum": ["true", "false"] },
+          "sortOrder": { "type": "string", "pattern": "^[0-9]{1,4}$" },
+          "replaceImageId": { "type": "string", "pattern": "^[1-9][0-9]*$" }
+        },
+        "required": ["file", "imageType"],
+        "additionalProperties": false
+      },
+      "Cleanup": {
+        "type": "object",
+        "properties": { "storageCleanupPending": { "type": "boolean" } },
+        "required": ["storageCleanupPending"]
+      },
+      "AnchorsInput": {
+        "type": "object",
+        "properties": {
+          "dressImageId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "schemaVersion": { "const": 1 },
+          "coordinateSystem": { "const": "normalized" },
+          "anchorPoints": {
+            "type": "object",
+            "properties": {
+              "neck": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "shoulderLeft": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "shoulderRight": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "bust": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "waist": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "hip": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "hem": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              }
+            },
+            "required": [
+              "neck",
+              "shoulderLeft",
+              "shoulderRight",
+              "bust",
+              "waist",
+              "hip",
+              "hem"
+            ]
+          }
+        },
+        "required": [
+          "dressImageId",
+          "schemaVersion",
+          "coordinateSystem",
+          "anchorPoints"
+        ],
+        "additionalProperties": false
+      },
+      "AvatarInput": {
+        "type": "object",
+        "properties": {
+          "heightCm": { "type": "number", "minimum": 120, "maximum": 220 },
+          "weightKg": { "type": "number", "minimum": 30, "maximum": 250 },
+          "bustCm": { "type": "number", "minimum": 45, "maximum": 210 },
+          "waistCm": {
+            "anyOf": [
+              { "type": "number", "minimum": 40, "maximum": 210 },
+              { "type": "null" }
+            ]
+          },
+          "hipCm": {
+            "anyOf": [
+              { "type": "number", "minimum": 45, "maximum": 230 },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["heightCm", "weightKg", "bustCm"],
+        "additionalProperties": false
+      },
+      "RecommendationInput": {
+        "type": "object",
+        "properties": {
+          "bustCm": { "type": "number", "minimum": 45, "maximum": 210 },
+          "waistCm": {
+            "anyOf": [
+              { "type": "number", "minimum": 40, "maximum": 210 },
+              { "type": "null" }
+            ]
+          },
+          "hipCm": {
+            "anyOf": [
+              { "type": "number", "minimum": 45, "maximum": 230 },
+              { "type": "null" }
+            ]
+          },
+          "heightCm": { "type": "number", "minimum": 120, "maximum": 220 },
+          "weightKg": { "type": "number", "minimum": 30, "maximum": 250 },
+          "categoryId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12
+          }
+        },
+        "required": ["bustCm"],
+        "additionalProperties": false
+      },
+      "EventInput": {
+        "type": "object",
+        "properties": {
+          "dressId": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "product_view",
+              "product_selected",
+              "fitting_started",
+              "fitting_completed"
+            ]
+          },
+          "eventKey": { "type": "string", "pattern": "^[a-z0-9_-]{8,64}$" },
+          "startedEventKey": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{8,64}$"
+          }
+        },
+        "required": ["dressId", "eventType", "eventKey"],
+        "additionalProperties": false
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "dressId": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "sessionId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "product_view",
+              "product_selected",
+              "fitting_started",
+              "fitting_completed"
+            ]
+          },
+          "eventKey": { "type": "string", "pattern": "^[a-z0-9_-]{8,64}$" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "dressId",
+          "sessionId",
+          "eventType",
+          "eventKey",
+          "createdAt"
+        ]
+      },
+      "Trend": {
+        "type": "object",
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "started": { "type": "integer" },
+          "completed": { "type": "integer" },
+          "uniqueCompletedSessions": { "type": "integer" }
+        },
+        "required": ["date", "started", "completed", "uniqueCompletedSessions"]
+      },
+      "Popularity": {
+        "type": "object",
+        "properties": {
+          "dressId": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "uniqueFittingSessions": { "type": "integer" },
+          "dress": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+              "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "slug": {
+                "type": "string",
+                "maxLength": 120,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "categoryId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "images": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Image" }
+              },
+              "status": {
+                "type": "string",
+                "enum": ["draft", "active", "inactive"]
+              }
+            },
+            "required": ["id", "name", "slug"]
+          }
+        },
+        "required": ["dressId", "uniqueFittingSessions", "dress"]
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "limit": { "type": "integer" },
+          "total": { "type": "integer" },
+          "totalPages": { "type": "integer" }
+        },
+        "required": ["page", "limit", "total", "totalPages"]
+      },
+      "Period": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "object",
+            "properties": {
+              "gte": { "type": "string", "format": "date-time" },
+              "lt": { "type": "string", "format": "date-time" }
+            },
+            "required": ["gte", "lt"]
+          }
+        },
+        "required": ["period"]
+      },
+      "RecommendationMeta": {
+        "type": "object",
+        "properties": {
+          "recommendationBatchId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "algorithmVersion": { "type": "string" },
+          "popularityAvailable": { "type": "boolean" },
+          "popularityWindowDays": { "type": "integer" },
+          "weights": {
+            "type": "object",
+            "properties": {
+              "compatibility": { "type": "number", "minimum": 0, "maximum": 1 },
+              "popularity": { "type": "number", "minimum": 0, "maximum": 1 }
+            },
+            "required": ["compatibility", "popularity"]
+          }
+        },
+        "required": [
+          "recommendationBatchId",
+          "algorithmVersion",
+          "popularityAvailable",
+          "popularityWindowDays",
+          "weights"
+        ]
+      },
+      "MeasurementInput": {
+        "type": "object",
+        "properties": {
+          "sizeLabel": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "bustCm": { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+          "waistCm": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+              { "type": "null" }
+            ]
+          },
+          "hipCm": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+              { "type": "null" }
+            ]
+          },
+          "lengthCm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 350
+          },
+          "shoulderCm": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+              { "type": "null" }
+            ]
+          },
+          "sleeveCm": {
+            "anyOf": [
+              { "type": "number", "minimum": 0, "maximum": 150 },
+              { "type": "null" }
+            ]
+          },
+          "bodyFit": { "$ref": "#/components/schemas/BodyFit" }
+        },
+        "required": ["sizeLabel", "bustCm", "lengthCm", "bodyFit"],
+        "additionalProperties": false
+      },
+      "MeasurementPatch": {
+        "type": "object",
+        "properties": {
+          "sizeLabel": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "bustCm": { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+          "waistCm": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+              { "type": "null" }
+            ]
+          },
+          "hipCm": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+              { "type": "null" }
+            ]
+          },
+          "lengthCm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 350
+          },
+          "shoulderCm": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+              { "type": "null" }
+            ]
+          },
+          "sleeveCm": {
+            "anyOf": [
+              { "type": "number", "minimum": 0, "maximum": 150 },
+              { "type": "null" }
+            ]
+          },
+          "bodyFit": { "$ref": "#/components/schemas/BodyFit" }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "Measurement": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "dressId": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "sizeLabel": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "bustCm": { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+          "waistCm": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+              { "type": "null" }
+            ]
+          },
+          "hipCm": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+              { "type": "null" }
+            ]
+          },
+          "lengthCm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 350
+          },
+          "shoulderCm": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+              { "type": "null" }
+            ]
+          },
+          "sleeveCm": {
+            "anyOf": [
+              { "type": "number", "minimum": 0, "maximum": 150 },
+              { "type": "null" }
+            ]
+          },
+          "bodyFit": { "$ref": "#/components/schemas/BodyFit" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "dressId",
+          "sizeLabel",
+          "bustCm",
+          "waistCm",
+          "hipCm",
+          "lengthCm",
+          "shoulderCm",
+          "sleeveCm",
+          "bodyFit",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Anchors": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "dressId": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "dressImageId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "schemaVersion": { "const": 1 },
+          "coordinateSystem": { "const": "normalized" },
+          "anchorPoints": {
+            "type": "object",
+            "properties": {
+              "neck": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "shoulderLeft": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "shoulderRight": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "bust": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "waist": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "hip": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "hem": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              }
+            },
+            "required": [
+              "neck",
+              "shoulderLeft",
+              "shoulderRight",
+              "bust",
+              "waist",
+              "hip",
+              "hem"
+            ]
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "dressId",
+          "dressImageId",
+          "schemaVersion",
+          "coordinateSystem",
+          "anchorPoints",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Fitting": {
+        "type": "object",
+        "properties": {
+          "dressId": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "fittingReady": { "const": true },
+          "image": { "$ref": "#/components/schemas/Image" },
+          "measurements": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measurement" }
+          },
+          "coordinateSystem": { "const": "normalized" },
+          "schemaVersion": { "const": 1 },
+          "anchorPoints": {
+            "type": "object",
+            "properties": {
+              "neck": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "shoulderLeft": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "shoulderRight": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "bust": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "waist": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "hip": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "hem": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                "maxItems": 2,
+                "minItems": 2
+              }
+            },
+            "required": [
+              "neck",
+              "shoulderLeft",
+              "shoulderRight",
+              "bust",
+              "waist",
+              "hip",
+              "hem"
+            ]
+          },
+          "alignment": {
+            "type": "object",
+            "properties": {
+              "origin": { "type": "string" },
+              "method": { "type": "string" },
+              "scaleX": { "type": "array", "items": { "type": "string" } },
+              "scaleY": { "type": "array", "items": { "type": "string" } },
+              "translate": { "type": "string" },
+              "pixelConversion": { "type": "string" }
+            },
+            "required": [
+              "origin",
+              "method",
+              "scaleX",
+              "scaleY",
+              "translate",
+              "pixelConversion"
+            ]
+          }
+        },
+        "required": [
+          "dressId",
+          "fittingReady",
+          "image",
+          "measurements",
+          "coordinateSystem",
+          "schemaVersion",
+          "anchorPoints",
+          "alignment"
+        ]
+      },
+      "Avatar": {
+        "type": "object",
+        "properties": {
+          "input": { "$ref": "#/components/schemas/AvatarInput" },
+          "algorithmVersion": { "type": "string" },
+          "coordinateSystem": {
+            "type": "object",
+            "properties": {
+              "viewBox": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "origin": { "type": "string" },
+              "units": { "type": "string" }
+            },
+            "required": ["viewBox", "origin", "units"]
+          },
+          "measurementSources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["actual", "estimated"]
+            }
+          },
+          "estimatedMeasurements": {
+            "type": "object",
+            "additionalProperties": { "type": "number" }
+          },
+          "geometry": {
+            "type": "object",
+            "additionalProperties": { "type": "number" }
+          },
+          "anchorPoints": {
+            "type": "object",
+            "properties": {
+              "neck": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "shoulderLeft": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "shoulderRight": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "bust": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "waist": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "hip": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "kneeLeft": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "kneeRight": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "ankleLeft": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "ankleRight": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "neck",
+              "shoulderLeft",
+              "shoulderRight",
+              "bust",
+              "waist",
+              "hip",
+              "kneeLeft",
+              "kneeRight",
+              "ankleLeft",
+              "ankleRight"
+            ]
+          }
+        },
+        "required": [
+          "input",
+          "algorithmVersion",
+          "coordinateSystem",
+          "measurementSources",
+          "estimatedMeasurements",
+          "geometry",
+          "anchorPoints"
+        ]
+      },
+      "Recommendation": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "measurement": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+              "sizeLabel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "bustCm": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 350
+              },
+              "waistCm": {
+                "anyOf": [
+                  { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+                  { "type": "null" }
+                ]
+              },
+              "hipCm": {
+                "anyOf": [
+                  { "type": "number", "exclusiveMinimum": 0, "maximum": 350 },
+                  { "type": "null" }
+                ]
+              }
+            },
+            "required": ["id", "sizeLabel", "bustCm", "waistCm", "hipCm"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["compatible", "potentially_compatible"]
+          },
+          "compatibilityScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "popularityScore": { "type": "number", "minimum": 0, "maximum": 1 },
+          "finalScore": { "type": "number", "minimum": 0, "maximum": 1 },
+          "dimensionsUsed": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["bust", "waist", "hip"] }
+          },
+          "limitations": { "type": "array", "items": { "type": "string" } },
+          "catalogImage": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/Image" },
+              { "type": "null" }
+            ]
+          },
+          "reason": { "type": "string" },
+          "rank": { "type": "integer", "minimum": 1 }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "measurement",
+          "status",
+          "compatibilityScore",
+          "popularityScore",
+          "finalScore",
+          "dimensionsUsed",
+          "limitations",
+          "catalogImage",
+          "reason",
+          "rank"
+        ]
+      },
+      "Overview": {
+        "type": "object",
+        "properties": {
+          "categories": { "type": "integer" },
+          "dresses": { "type": "integer" },
+          "activeDresses": { "type": "integer" },
+          "fittingReadyDresses": { "type": "integer" },
+          "uniqueSessions": { "type": "integer" },
+          "eventsByType": {
+            "type": "object",
+            "additionalProperties": { "type": "integer" }
+          },
+          "fittingActivities": { "type": "integer" },
+          "uniqueCompletedSessions": { "type": "integer" },
+          "topDress": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "dressId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "uniqueFittingSessions": { "type": "integer" }
+                },
+                "required": ["dressId", "uniqueFittingSessions"]
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "categories",
+          "dresses",
+          "activeDresses",
+          "fittingReadyDresses",
+          "uniqueSessions",
+          "eventsByType",
+          "fittingActivities",
+          "uniqueCompletedSessions",
+          "topDress"
+        ]
+      },
+      "RecommendationStats": {
+        "type": "object",
+        "properties": {
+          "totalBatches": { "type": "integer" },
+          "totalResults": { "type": "integer" },
+          "distribution": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "dressId": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "count": { "type": "integer" },
+                "dress": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "required": ["id", "name"]
+                }
+              },
+              "required": ["dressId", "count", "dress"]
+            }
+          }
+        },
+        "required": ["totalBatches", "totalResults", "distribution"]
+      }
+    },
+    "securitySchemes": {
+      "AdminCookie": { "type": "apiKey", "in": "cookie", "name": "vff_admin" },
+      "AnonymousCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "vff_session"
+      }
+    },
+    "parameters": {
+      "Csrf": {
+        "name": "X-CSRF-Protection",
+        "in": "header",
+        "required": true,
+        "schema": { "const": "1" },
+        "description": "Browser menggunakan origin frontend yang diizinkan dan mengirim credentials."
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Request failed. Stable codes and optional field-level details are in the error envelope.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    }
+  }
+}

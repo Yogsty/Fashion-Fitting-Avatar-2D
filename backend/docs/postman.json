@@ -1,0 +1,790 @@
+{
+  "info": {
+    "name": "Virtual Fashion Fitting Avatar 2D",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "username", "value": "" },
+    { "key": "password", "value": "" },
+    { "key": "newPassword", "value": "" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "dressId", "value": "1" },
+    { "key": "measurementId", "value": "1" },
+    { "key": "imageId", "value": "1" },
+    { "key": "startedEventKey", "value": "start-example-001" },
+    { "key": "completedEventKey", "value": "completed-example-001" }
+  ],
+  "item": [
+    {
+      "name": "Customer dan sistem",
+      "item": [
+        {
+          "name": "Check backend and MySQL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List active categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"],
+              "query": [
+                { "key": "page", "value": "", "disabled": true },
+                { "key": "limit", "value": "", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List popular active dresses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dresses/popular",
+              "host": ["{{baseUrl}}"],
+              "path": ["dresses", "popular"],
+              "query": [{ "key": "limit", "value": "", "disabled": true }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List active dresses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dresses",
+              "host": ["{{baseUrl}}"],
+              "path": ["dresses"],
+              "query": [
+                { "key": "page", "value": "", "disabled": true },
+                { "key": "limit", "value": "", "disabled": true },
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "categoryId", "value": "", "disabled": true },
+                { "key": "fittingReady", "value": "", "disabled": true },
+                { "key": "sortBy", "value": "", "disabled": true },
+                { "key": "sortOrder", "value": "", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an active dress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dresses/{{dressId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["dresses", "{{dressId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get fitting assets and alignment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dresses/{{dressId}}/fitting",
+              "host": ["{{baseUrl}}"],
+              "path": ["dresses", "{{dressId}}", "fitting"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate avatar parameters",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avatar/preview",
+              "host": ["{{baseUrl}}"],
+              "path": ["avatar", "preview"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"heightCm\": 165,\n  \"weightKg\": 58,\n  \"bustCm\": 88,\n  \"waistCm\": 72,\n  \"hipCm\": 94\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create or reuse an anonymous session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-Protection", "value": "1" }],
+            "url": {
+              "raw": "{{baseUrl}}/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get current anonymous session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/current",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions", "current"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Record an idempotent fitting event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fitting-events",
+              "host": ["{{baseUrl}}"],
+              "path": ["fitting-events"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dressId\": {{dressId}},\n  \"eventType\": \"fitting_started\",\n  \"eventKey\": \"{{startedEventKey}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm fitting rendered",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fitting-events",
+              "host": ["{{baseUrl}}"],
+              "path": ["fitting-events"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dressId\": {{dressId}},\n  \"eventType\": \"fitting_completed\",\n  \"eventKey\": \"{{completedEventKey}}\",\n  \"startedEventKey\": \"{{startedEventKey}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rank eligible dresses",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/recommendations",
+              "host": ["{{baseUrl}}"],
+              "path": ["recommendations"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bustCm\": 88,\n  \"waistCm\": 72,\n  \"hipCm\": 94,\n  \"limit\": 12\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Log in as admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke current admin session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-Protection", "value": "1" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "auth", "logout"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get current admin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "auth", "me"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change password and revoke all sessions",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/auth/password",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "auth", "password"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List admin categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "categories"],
+              "query": [
+                { "key": "page", "value": "", "disabled": true },
+                { "key": "limit", "value": "", "disabled": true },
+                { "key": "status", "value": "", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "categories"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bridal\",\n  \"slug\": \"bridal\",\n  \"status\": \"active\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"categoryId\", String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "categories", "{{categoryId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "categories", "{{categoryId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Koleksi bridal\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate category",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-CSRF-Protection", "value": "1" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "categories", "{{categoryId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List admin dresses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses"],
+              "query": [
+                { "key": "page", "value": "", "disabled": true },
+                { "key": "limit", "value": "", "disabled": true },
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "categoryId", "value": "", "disabled": true },
+                { "key": "fittingReady", "value": "", "disabled": true },
+                { "key": "sortBy", "value": "", "disabled": true },
+                { "key": "sortOrder", "value": "", "disabled": true },
+                { "key": "status", "value": "", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create dress",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gaun Bridal\",\n  \"slug\": \"gaun-bridal\",\n  \"categoryId\": {{categoryId}},\n  \"status\": \"draft\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"dressId\", String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get admin dress details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses", "{{dressId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update dress",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses", "{{dressId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate dress",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-CSRF-Protection", "value": "1" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses", "{{dressId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List size variations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/measurements",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses", "{{dressId}}", "measurements"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create size variation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/measurements",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses", "{{dressId}}", "measurements"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sizeLabel\": \"M\",\n  \"bustCm\": 94,\n  \"waistCm\": 80,\n  \"hipCm\": 104,\n  \"lengthCm\": 150,\n  \"shoulderCm\": 39,\n  \"sleeveCm\": 0,\n  \"bodyFit\": {\n    \"bust\": {\n      \"minCm\": 82,\n      \"maxCm\": 90,\n      \"easeCm\": 4,\n      \"toleranceCm\": 2\n    },\n    \"waist\": {\n      \"minCm\": 66,\n      \"maxCm\": 76,\n      \"easeCm\": 4,\n      \"toleranceCm\": 2\n    },\n    \"hip\": {\n      \"minCm\": 90,\n      \"maxCm\": 100,\n      \"easeCm\": 4,\n      \"toleranceCm\": 2\n    }\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"measurementId\", String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update size variation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/measurements/{{measurementId}}",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "admin",
+                "dresses",
+                "{{dressId}}",
+                "measurements",
+                "{{measurementId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lengthCm\": 149\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove size variation",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-CSRF-Protection", "value": "1" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/measurements/{{measurementId}}",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "admin",
+                "dresses",
+                "{{dressId}}",
+                "measurements",
+                "{{measurementId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List images",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/images",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses", "{{dressId}}", "images"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload or replace image",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-Protection", "value": "1" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/images",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses", "{{dressId}}", "images"]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "imageType", "value": "fitting", "type": "text" },
+                { "key": "file", "type": "file", "src": [] },
+                {
+                  "key": "replaceImageId",
+                  "value": "{{imageId}}",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"imageId\", String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update image metadata",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/images/{{imageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "admin",
+                "dresses",
+                "{{dressId}}",
+                "images",
+                "{{imageId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isPrimary\": true,\n  \"sortOrder\": 0\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove image",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-CSRF-Protection", "value": "1" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/images/{{imageId}}",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "admin",
+                "dresses",
+                "{{dressId}}",
+                "images",
+                "{{imageId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get normalized fitting anchors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/anchors",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses", "{{dressId}}", "anchors"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save normalized fitting anchors",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "X-CSRF-Protection", "value": "1" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dresses/{{dressId}}/anchors",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dresses", "{{dressId}}", "anchors"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dressImageId\": {{imageId}},\n  \"coordinateSystem\": \"normalized\",\n  \"schemaVersion\": 1,\n  \"anchorPoints\": {\n    \"neck\": [\n      0.5,\n      0.08\n    ],\n    \"shoulderLeft\": [\n      0.3,\n      0.15\n    ],\n    \"shoulderRight\": [\n      0.7,\n      0.15\n    ],\n    \"bust\": [\n      0.5,\n      0.24\n    ],\n    \"waist\": [\n      0.5,\n      0.38\n    ],\n    \"hip\": [\n      0.5,\n      0.49\n    ],\n    \"hem\": [\n      0.5,\n      0.95\n    ]\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get catalog and visitor statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/analytics/overview",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "analytics", "overview"],
+              "query": [
+                { "key": "startDate", "value": "", "disabled": true },
+                { "key": "endDate", "value": "", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get ranked dress popularity",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/analytics/popular-dresses",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "analytics", "popular-dresses"],
+              "query": [
+                { "key": "startDate", "value": "", "disabled": true },
+                { "key": "endDate", "value": "", "disabled": true },
+                { "key": "limit", "value": "", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get daily UTC trends",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/analytics/fitting-trends",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "analytics", "fitting-trends"],
+              "query": [
+                { "key": "startDate", "value": "", "disabled": true },
+                { "key": "endDate", "value": "", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get recommendation statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/analytics/recommendations",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "analytics", "recommendations"],
+              "query": [
+                { "key": "startDate", "value": "", "disabled": true },
+                { "key": "endDate", "value": "", "disabled": true },
+                { "key": "limit", "value": "", "disabled": true }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

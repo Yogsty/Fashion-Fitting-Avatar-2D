@@ -1,0 +1,19 @@
+<svelte:head
+  ><title>Privasi Fitting</title><meta
+    name="description"
+    content="Bagaimana ukuran tubuh dan sesi anonim digunakan dalam fitting virtual."
+  /></svelte:head
+>
+<section class="wrap content stack">
+  <h1 class="page-title">Privasi fitting</h1>
+  <p class="lede">
+    Ukuran tubuh digunakan saat membuat avatar dan menghitung rekomendasi.
+    Studio menyimpannya di memori selama halaman fitting terbuka dan
+    menghapusnya saat Anda mereset avatar.
+  </p>
+  <p class="lede">
+    Cookie anonim mengaitkan aktivitas membuka dan mencoba gaun. Riwayat
+    rekomendasi memuat pilihan dan skor gaun tanpa menyimpan angka ukuran tubuh.
+    Cookie admin digunakan untuk autentikasi pengelola.
+  </p>
+</section>

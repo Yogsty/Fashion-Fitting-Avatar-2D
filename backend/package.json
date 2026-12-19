@@ -6,14 +6,13 @@
     "node": "^22.13 || ^24 || ^26"
   },
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit",
+    "dev": "node --watch src/server.js",
+    "build": "prisma generate && npm run lint",
+    "start": "node src/server.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "seed": "tsx prisma/seed.ts",
+    "seed": "node prisma/seed.js",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -33,24 +32,17 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/cookie-parser": "^1.4.8",
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.0",
-    "@types/multer": "^2.0.0",
-    "@types/node": "^24.0.0",
-    "@types/supertest": "^6.0.3",
     "eslint": "^10.17.0",
     "prettier": "^3.8.0",
     "prisma": "^7.10.1",
     "supertest": "^7.2.2",
-    "tsx": "^4.21.0",
-    "typescript": "~5.9.3",
-    "typescript-eslint": "^8.76.0",
-    "vitest": "^4.1.0"
+    "vitest": "^4.1.0",
+    "globals": "^16.5.0"
   },
   "overrides": {
     "@prisma/config": {
       "effect": "3.22.6"
     }
-  }
+  },
+  "type": "module"
 }

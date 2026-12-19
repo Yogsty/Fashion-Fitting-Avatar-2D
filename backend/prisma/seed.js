@@ -1,8 +1,7 @@
 import { hash } from "argon2";
 import { z } from "zod";
-import { db, env, logError } from "../src/config";
-import { newPassword, username } from "../src/modules/auth";
-
+import { db, env, logError } from "../src/config.js";
+import { newPassword, username } from "../src/modules/auth.js";
 async function seed() {
   const input = z
     .object({

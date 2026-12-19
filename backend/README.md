@@ -4,7 +4,7 @@ Backend REST untuk layanan MUA. Customer mengakses katalog, membentuk avatar par
 
 ## Menjalankan backend
 
-Prasyaratnya Node.js 22.13+, 24 atau 26 yang cocok dengan `package.json`, npm, serta MySQL 8 dengan InnoDB. Migration dan pengujian database diverifikasi pada MySQL 8.0.30 dan 8.4.13. Stack memakai Express 5, TypeScript, Prisma, Zod, Argon2id, dan Cloudinary. Pengujian memakai Vitest dan Supertest.
+Prasyaratnya Node.js 22.13+, 24 atau 26 yang cocok dengan `package.json`, npm, serta MySQL 8 dengan InnoDB. Migration dan pengujian database diverifikasi pada MySQL 8.0.30 dan 8.4.13. Stack memakai Express 5, JavaScript ES Modules, Prisma, Zod, Argon2id, dan Cloudinary. Pengujian memakai Vitest dan Supertest.
 
 ```powershell
 cd backend
@@ -26,7 +26,7 @@ npm run seed
 npm run dev
 ```
 
-Alamat lokalnya `http://localhost:5000`. `GET /health` mengecek Express dan koneksi MySQL. Jalankan `npm run build` dan `npm start` untuk menjalankan hasil kompilasi. Production memerlukan HTTPS dan cookie Secure. Atur `TRUST_PROXY_HOPS` sesuai jumlah hop proxy tepercaya. Untuk frontend dan backend yang berbeda site, gunakan `COOKIE_SAME_SITE=none` dan `COOKIE_SECURE=true`, serta perhatikan kebijakan third-party cookie browser. Hosting pada site yang sama mendukung konfigurasi Lax.
+Alamat lokalnya `http://localhost:5000`. `GET /health` mengecek Express dan koneksi MySQL. Untuk production, jalankan `npm run build` untuk menyiapkan Prisma Client dan memeriksa kode, kemudian `npm start` untuk menjalankan source JavaScript langsung. Production memerlukan HTTPS dan cookie Secure. Atur `TRUST_PROXY_HOPS` sesuai jumlah hop proxy tepercaya. Untuk frontend dan backend yang berbeda site, gunakan `COOKIE_SAME_SITE=none` dan `COOKIE_SECURE=true`, serta perhatikan kebijakan third-party cookie browser. Hosting pada site yang sama mendukung konfigurasi Lax.
 
 ## Struktur
 
@@ -34,8 +34,8 @@ Alamat lokalnya `http://localhost:5000`. `GET /health` mengecek Express dan kone
 backend/
   prisma/               Schema, migration InnoDB, seed
   src/
-    app.ts, server.ts   Routing, HTTP, lifecycle
-    config.ts, http.ts Environment, Prisma, respons dan error
+    app.js, server.js   Routing, HTTP, lifecycle
+    config.js, http.js Environment, Prisma, respons dan error
     modules/            Auth, sesi, katalog, fitting, storage,
                         avatar, rekomendasi, dan analytics
   tests/                Vitest dan Supertest
@@ -129,7 +129,6 @@ Kandidat adalah gaun aktif dalam kategori aktif dengan aset dan anchor valid. Se
 ## Pengujian
 
 ```powershell
-npm run typecheck
 npm run lint
 npm run build
 npm test

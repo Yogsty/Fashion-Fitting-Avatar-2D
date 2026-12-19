@@ -1,14 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
-import { db, env } from "../config";
-import { limit, ok } from "../http";
-import { uniquePopularity, popularityPeriod } from "./analytics";
-import { bodyFields } from "./avatar";
-import { catalogImages, publicDress, readyDress } from "./catalog";
-import { bodyFitSchema } from "./fitting";
-import { requireAnonymous } from "./sessions";
-
+import { db, env } from "../config.js";
+import { limit, ok } from "../http.js";
+import { uniquePopularity, popularityPeriod } from "./analytics.js";
+import { bodyFields } from "./avatar.js";
+import { catalogImages, publicDress, readyDress } from "./catalog.js";
+import { bodyFitSchema } from "./fitting.js";
+import { requireAnonymous } from "./sessions.js";
 const inputSchema = z.strictObject({
   ...bodyFields,
   categoryId: z.number().int().positive().max(2147483647).optional(),
@@ -16,28 +15,15 @@ const inputSchema = z.strictObject({
   weightKg: z.number().min(30).max(250).optional(),
   limit: z.number().int().min(1).max(50).default(12),
 });
-type Body = z.infer<typeof inputSchema>;
-type BodyFit = z.infer<typeof bodyFitSchema>;
-type Dimension = "bust" | "waist" | "hip";
-type FitStatus =
-  | "compatible"
-  | "potentially_compatible"
-  | "incompatible"
-  | "insufficient_data";
-
-export function scoreSize(
-  body: Pick<Body, "bustCm" | "waistCm" | "hipCm">,
-  fit: BodyFit,
-  garment: Pick<Body, "bustCm" | "waistCm" | "hipCm">,
-) {
+export function scoreSize(body, fit, garment) {
   const weights = { bust: 0.5, waist: 0.3, hip: 0.2 };
-  const dimensionsUsed: Dimension[] = [];
-  const limitations: string[] = [];
+  const dimensionsUsed = [];
+  const limitations = [];
   let weighted = 0;
   let totalWeight = 0;
   let incompatible = false;
   let withinToleranceOnly = false;
-  for (const dimension of ["bust", "waist", "hip"] as const) {
+  for (const dimension of ["bust", "waist", "hip"]) {
     const value = body[`${dimension}Cm`];
     const range = fit[dimension];
     const circumference = garment[`${dimension}Cm`];
@@ -63,7 +49,7 @@ export function scoreSize(
         : 1 - (0.5 * distance) / range.toleranceCm;
     weighted += weight * score;
   }
-  const status: FitStatus = incompatible
+  const status = incompatible
     ? "incompatible"
     : !dimensionsUsed.includes("bust")
       ? "insufficient_data"
@@ -77,15 +63,10 @@ export function scoreSize(
     limitations,
   };
 }
-export function popularityScore(count: number, max: number) {
+export function popularityScore(count, max) {
   return max > 0 ? count / max : 0;
 }
-export function hybridScore(
-  compatibility: number,
-  popularity: number,
-  alpha: number,
-  beta: number,
-) {
+export function hybridScore(compatibility, popularity, alpha, beta) {
   return alpha * compatibility + beta * popularity;
 }
 const algorithmVersion = "hybrid-1";

@@ -1,29 +1,21 @@
 import { Prisma } from "@prisma/client";
-import type { ErrorRequestHandler, Response } from "express";
 import { rateLimit } from "express-rate-limit";
 import { MulterError } from "multer";
 import { z } from "zod";
-import { logError } from "./config";
-
+import { logError } from "./config.js";
 export class HttpError extends Error {
-  constructor(
-    public status: number,
-    public code: string,
-    message: string,
-  ) {
+  status;
+  code;
+  constructor(status, code, message) {
     super(message);
+    this.status = status;
+    this.code = code;
   }
 }
-export function missing(resource: string): never {
+export function missing(resource) {
   throw new HttpError(404, "NOT_FOUND", resource + " not found");
 }
-export function ok(
-  res: Response,
-  message: string,
-  data: unknown,
-  status = 200,
-  meta?: object,
-) {
+export function ok(res, message, data, status = 200, meta) {
   return res
     .status(status)
     .json({ success: true, message, data, ...(meta && { meta }) });
@@ -37,7 +29,7 @@ export const pagination = z.object({
   page: id.default(1).refine((value) => value <= 100000),
   limit: id.default(12).refine((value) => value <= 100),
 });
-export function limit(max: number, windowMs = 60_000) {
+export function limit(max, windowMs = 60_000) {
   return rateLimit({
     windowMs,
     limit: max,
@@ -47,13 +39,13 @@ export function limit(max: number, windowMs = 60_000) {
       next(new HttpError(429, "RATE_LIMITED", "Too many requests")),
   });
 }
-export const errors: ErrorRequestHandler = (error, _req, res, next) => {
+export const errors = (error, _req, res, next) => {
   if (res.headersSent) {
     next(error);
     return;
   }
   let failure = new HttpError(500, "INTERNAL_ERROR", "Internal server error");
-  let details: object[] | undefined;
+  let details;
   if (error instanceof HttpError) failure = error;
   else if (error instanceof z.ZodError) {
     failure = new HttpError(400, "VALIDATION_ERROR", "Validation failed");

@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
+import { v2 as cloudinary } from "cloudinary";
 import sharp from "sharp";
-import { env, logError } from "../config";
-import { HttpError } from "../http";
-
+import { env, logError } from "../config.js";
+import { HttpError } from "../http.js";
 export const uploadLimit = 8 * 1024 * 1024;
 const maxPixels = 16_000_000;
 const configured = Boolean(env.CLOUDINARY_CLOUD_NAME);
@@ -28,8 +27,7 @@ const invalidImage = () =>
     "INVALID_IMAGE",
     "Use a static JPG, PNG or WebP within size limits. Fitting assets must contain transparent pixels.",
   );
-
-export async function prepareImage(buffer: Buffer, fitting: boolean) {
+export async function prepareImage(buffer, fitting) {
   const jpeg = buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255;
   const png = buffer
     .subarray(0, 8)
@@ -64,7 +62,7 @@ export async function prepareImage(buffer: Buffer, fitting: boolean) {
     throw invalidImage();
   }
 }
-export async function removeImage(publicId: string) {
+export async function removeImage(publicId) {
   ensureStorage();
   const response = await cloudinary.uploader.destroy(publicId, {
     invalidate: true,
@@ -72,7 +70,7 @@ export async function removeImage(publicId: string) {
   if (!["ok", "not found"].includes(response.result))
     throw new Error("Cloudinary deletion failed");
 }
-export async function cleanupImage(publicId: string) {
+export async function cleanupImage(publicId) {
   try {
     await removeImage(publicId);
     return true;
@@ -81,12 +79,12 @@ export async function cleanupImage(publicId: string) {
     return false;
   }
 }
-export async function uploadImage(buffer: Buffer, fitting: boolean) {
+export async function uploadImage(buffer, fitting) {
   const { data, info } = await prepareImage(buffer, fitting);
   ensureStorage();
   const publicId = "fashion-fitting/" + randomUUID();
   try {
-    const result = await new Promise<UploadApiResponse>((resolve, reject) => {
+    const result = await new Promise((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
           {

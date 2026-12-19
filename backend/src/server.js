@@ -1,7 +1,6 @@
-import { app } from "./app";
-import { db, env, logError } from "./config";
-import { pruneExpired } from "./modules/sessions";
-
+import { app } from "./app.js";
+import { db, env, logError } from "./config.js";
+import { pruneExpired } from "./modules/sessions.js";
 async function start() {
   await db.$connect();
   const server = app.listen(env.PORT, () =>
@@ -16,7 +15,7 @@ async function start() {
     pruning = pruning.then(prune);
   }, 3_600_000).unref();
   let shuttingDown = false;
-  const shutdown = (error?: Error) => {
+  const shutdown = (error) => {
     if (shuttingDown) return;
     shuttingDown = true;
     if (error) {

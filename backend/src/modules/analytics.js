@@ -1,15 +1,14 @@
 import { Prisma } from "@prisma/client";
 import { Router } from "express";
 import { z } from "zod";
-import { db, dayMs, env } from "../config";
-import { id, ok } from "../http";
-import { catalogImages, publicDress, readyDress } from "./catalog";
-
+import { db, dayMs, env } from "../config.js";
+import { id, ok } from "../http.js";
+import { catalogImages, publicDress, readyDress } from "./catalog.js";
 const dateRange = z.object({
   startDate: z.iso.date().optional(),
   endDate: z.iso.date().optional(),
 });
-function period(input: z.infer<typeof dateRange>) {
+function period(input) {
   const now = new Date();
   const end = input.endDate ? new Date(Date.parse(input.endDate) + dayMs) : now;
   const start = input.startDate
@@ -22,14 +21,8 @@ function period(input: z.infer<typeof dateRange>) {
   return { gte: start, lt: end };
 }
 const topLimit = id.default(12).refine((value) => value <= 100);
-type Range = ReturnType<typeof period>;
-
-export async function uniquePopularity(
-  range: Range,
-  activeOnly: boolean,
-  limit?: number,
-) {
-  const rows = await db.$queryRaw<{ dressId: number; sessions: bigint }[]>`
+export async function uniquePopularity(range, activeOnly, limit) {
+  const rows = await db.$queryRaw`
     SELECT e.dress_id AS dressId, COUNT(DISTINCT e.session_id) AS sessions
     FROM fitting_events e
     JOIN dresses d ON d.id = e.dress_id
@@ -44,13 +37,10 @@ export async function uniquePopularity(
     uniqueFittingSessions: Number(row.sessions),
   }));
 }
-export function popularityPeriod(): Range {
+export function popularityPeriod() {
   return period({});
 }
-function attachDresses<T extends { dressId: number }>(
-  items: T[],
-  dresses: { id: number }[],
-) {
+function attachDresses(items, dresses) {
   const byId = new Map(dresses.map((dress) => [dress.id, dress]));
   return items
     .map((item) => ({ ...item, dress: byId.get(item.dressId) }))
@@ -77,7 +67,6 @@ popularRoutes.get("/popular", async (req, res) => {
     windowDays: env.POPULARITY_WINDOW_DAYS,
   });
 });
-
 export const analyticsRoutes = Router();
 analyticsRoutes.get("/overview", async (req, res) => {
   const createdAt = period(dateRange.strict().parse(req.query));
@@ -101,9 +90,7 @@ analyticsRoutes.get("/overview", async (req, res) => {
       where: { createdAt },
       _count: { _all: true },
     }),
-    db.$queryRaw<
-      { total: bigint }[]
-    >`SELECT COUNT(DISTINCT session_id) AS total FROM fitting_events WHERE event_type = 'fitting_completed' AND created_at >= ${createdAt.gte} AND created_at < ${createdAt.lt}`,
+    db.$queryRaw`SELECT COUNT(DISTINCT session_id) AS total FROM fitting_events WHERE event_type = 'fitting_completed' AND created_at >= ${createdAt.gte} AND created_at < ${createdAt.lt}`,
     uniquePopularity(createdAt, false, 1),
   ]);
   const eventsByType = Object.fromEntries(
@@ -146,14 +133,7 @@ analyticsRoutes.get("/popular-dresses", async (req, res) => {
 });
 analyticsRoutes.get("/fitting-trends", async (req, res) => {
   const createdAt = period(dateRange.strict().parse(req.query));
-  const results = await db.$queryRaw<
-    {
-      date: string;
-      started: bigint;
-      completed: bigint;
-      uniqueCompletedSessions: bigint;
-    }[]
-  >`
+  const results = await db.$queryRaw`
     SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date,
       SUM(event_type = 'fitting_started') AS started,
       SUM(event_type = 'fitting_completed') AS completed,
@@ -182,7 +162,7 @@ analyticsRoutes.get("/recommendations", async (req, res) => {
     .parse(req.query);
   const createdAt = period(dates);
   const [totals, distribution] = await Promise.all([
-    db.$queryRaw<{ totalBatches: bigint; totalResults: bigint }[]>`
+    db.$queryRaw`
       SELECT COUNT(DISTINCT recommendation_batch_id) AS totalBatches, COUNT(*) AS totalResults
       FROM recommendation_logs WHERE created_at >= ${createdAt.gte} AND created_at < ${createdAt.lt}
     `,

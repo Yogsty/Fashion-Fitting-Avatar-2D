@@ -5,7 +5,6 @@ import { v2 as cloudinary } from "cloudinary";
 import sharp from "sharp";
 import request from "supertest";
 import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
-
 const testUrl = process.env.TEST_DATABASE_URL;
 if (testUrl && !/^\/[a-zA-Z0-9_]+_test$/.test(new URL(testUrl).pathname)) {
   throw new Error(
@@ -57,7 +56,6 @@ const garment = {
   lengthCm: 148,
   bodyFit: fit,
 };
-
 it("validates avatar input and produces deterministic bounded SVG parameters", async () => {
   const response = await api
     .post("/avatar/preview")
@@ -157,18 +155,16 @@ it("scores actual dimensions only, rejects undersized garments, and applies hybr
   expect(popularityScore(2, 4)).toBe(0.5);
   expect(hybridScore(1, 0.5, 0.7, 0.3)).toBeCloseTo(0.85);
 });
-
 describe.skipIf(!testUrl)("MySQL integration", () => {
   const suffix = randomUUID().slice(0, 8);
   const username = "integration_" + suffix;
   const password = "local integration password " + suffix;
   const admin = request.agent(app);
   const customer = request.agent(app);
-  let adminId: number;
-  let categoryId: number;
-  let dressId: number;
-  let sessionId: number;
-
+  let adminId;
+  let categoryId;
+  let dressId;
+  let sessionId;
   beforeAll(async () => {
     await db.$connect();
     const record = await db.admin.create({
@@ -190,7 +186,6 @@ describe.skipIf(!testUrl)("MySQL integration", () => {
     if (adminId) await db.admin.deleteMany({ where: { id: adminId } });
     await db.$disconnect();
   });
-
   it("authenticates, supersedes old sessions, revokes on logout and rejects inactive admins", async () => {
     await api.get("/health").expect(200);
     await admin
@@ -234,7 +229,6 @@ describe.skipIf(!testUrl)("MySQL integration", () => {
       .send({ username, password })
       .expect(200);
   });
-
   it("runs catalog, fitting, recommendations, event idempotency and analytics against MySQL", async () => {
     const category = await admin
       .post("/admin/categories")
@@ -381,9 +375,8 @@ describe.skipIf(!testUrl)("MySQL integration", () => {
     }
     const popular = await api.get("/dresses/popular").expect(200);
     expect(
-      popular.body.data.find(
-        (entry: { dressId: number }) => entry.dressId === dressId,
-      ).uniqueFittingSessions,
+      popular.body.data.find((entry) => entry.dressId === dressId)
+        .uniqueFittingSessions,
     ).toBe(1);
     const hybrid = await customer
       .post("/recommendations")
@@ -415,7 +408,6 @@ describe.skipIf(!testUrl)("MySQL integration", () => {
     });
     await customer.get("/sessions/current").expect(401);
   }, 20_000);
-
   it.skipIf(!testCloudinary)(
     "uploads, replaces and deletes fitting assets in Cloudinary",
     async () => {
@@ -442,8 +434,8 @@ describe.skipIf(!testUrl)("MySQL integration", () => {
           .post(root + "/images")
           .set(csrf)
           .field("imageType", "fitting");
-      const publicIds = new Set<string>();
-      async function checkUpload(imageId: number) {
+      const publicIds = new Set();
+      async function checkUpload(imageId) {
         const image = await db.dressImage.findUniqueOrThrow({
           where: { id: imageId },
         });
@@ -533,7 +525,6 @@ describe.skipIf(!testUrl)("MySQL integration", () => {
     },
     90_000,
   );
-
   it("revokes all sessions on password change", async () => {
     await admin
       .patch("/admin/auth/password")

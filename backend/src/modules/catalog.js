@@ -1,17 +1,15 @@
-import { Prisma } from "@prisma/client";
 import { Router } from "express";
 import { z } from "zod";
-import { db } from "../config";
-import { HttpError, id, missing, ok, pagination } from "../http";
-
+import { db } from "../config.js";
+import { HttpError, id, missing, ok, pagination } from "../http.js";
 export const publicDress = {
   status: "active",
   category: { status: "active" },
-} satisfies Prisma.DressWhereInput;
+};
 export const readyDress = {
   measurements: { some: {} },
   anchor: { is: { image: { imageType: "fitting", isPrimary: true } } },
-} satisfies Prisma.DressWhereInput;
+};
 export const imageFields = {
   id: true,
   imageType: true,
@@ -20,12 +18,12 @@ export const imageFields = {
   height: true,
   isPrimary: true,
   sortOrder: true,
-} as const;
+};
 export const catalogImages = {
   where: { imageType: "catalog" },
   select: imageFields,
   orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }, { id: "asc" }],
-} satisfies Prisma.Dress$imagesArgs;
+};
 const catalogInclude = {
   category: true,
   images: { ...catalogImages, take: 1 },
@@ -33,19 +31,13 @@ const catalogInclude = {
   anchor: {
     select: { image: { select: { imageType: true, isPrimary: true } } },
   },
-} satisfies Prisma.DressInclude;
+};
 const detailInclude = {
   ...catalogInclude,
   images: catalogImages,
   measurements: { orderBy: { id: "asc" } },
-} satisfies Prisma.DressInclude;
-
-function presentDress<
-  T extends {
-    _count: { measurements: number };
-    anchor: { image: { imageType: string; isPrimary: boolean } } | null;
-  },
->(dress: T) {
+};
+function presentDress(dress) {
   const { _count, anchor, ...fields } = dress;
   return {
     ...fields,
@@ -72,7 +64,7 @@ const dressInput = z.strictObject({
   categoryId: z.number().int().positive().max(2147483647),
   status: dressStatus.optional(),
 });
-const nonempty = (value: object) => Object.keys(value).length > 0;
+const nonempty = (value) => Object.keys(value).length > 0;
 const listQuery = pagination.extend({
   search: z.string().trim().min(1).max(120).optional(),
   categoryId: id.optional(),
@@ -83,20 +75,15 @@ const listQuery = pagination.extend({
   sortBy: z.enum(["name", "createdAt", "updatedAt"]).default("createdAt"),
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });
-
-export function adminDressTransaction<T>(
-  dressId: number,
-  operation: (tx: Prisma.TransactionClient) => Promise<T>,
-) {
+export function adminDressTransaction(dressId, operation) {
   return db.$transaction(async (tx) => {
-    const rows = await tx.$queryRaw<
-      { id: number }[]
-    >`SELECT id FROM dresses WHERE id = ${dressId} FOR UPDATE`;
+    const rows =
+      await tx.$queryRaw`SELECT id FROM dresses WHERE id = ${dressId} FOR UPDATE`;
     if (!rows.length) missing("Dress");
     return operation(tx);
   });
 }
-export async function findDress(id: number, admin = false) {
+export async function findDress(id, admin = false) {
   const dress = await db.dress.findUnique({
     where: { id, ...(!admin && publicDress) },
     include: detailInclude,
@@ -104,7 +91,7 @@ export async function findDress(id: number, admin = false) {
   if (!dress) missing("Dress");
   return presentDress(dress);
 }
-function dressCatalog(admin: boolean) {
+function dressCatalog(admin) {
   const routes = Router();
   routes.get("/", async (req, res) => {
     const query = (
@@ -114,10 +101,10 @@ function dressCatalog(admin: boolean) {
       .parse(req.query);
     const { page, limit, search, categoryId, sortBy, sortOrder, fittingReady } =
       query;
-    const where: Prisma.DressWhereInput = {
+    const where = {
       ...(admin
         ? "status" in query && {
-            status: query.status as z.infer<typeof dressStatus>,
+            status: query.status,
           }
         : publicDress),
       categoryId,
@@ -173,8 +160,7 @@ function dressCatalog(admin: boolean) {
 }
 export const publicDressRoutes = dressCatalog(false);
 export const adminDressRoutes = dressCatalog(true);
-
-function categoryCatalog(admin: boolean) {
+function categoryCatalog(admin) {
   const routes = Router();
   routes.get("/", async (req, res) => {
     const query = (
@@ -183,12 +169,8 @@ function categoryCatalog(admin: boolean) {
       .strict()
       .parse(req.query);
     const { page, limit } = query;
-    const where: Prisma.CategoryWhereInput = {
-      status: admin
-        ? "status" in query
-          ? (query.status as z.infer<typeof status>)
-          : undefined
-        : "active",
+    const where = {
+      status: admin ? ("status" in query ? query.status : undefined) : "active",
     };
     const [items, total] = await db.$transaction([
       db.category.findMany({

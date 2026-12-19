@@ -1,8 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { Router, type Request, type Response } from "express";
-import { db, dayMs, env } from "../config";
-import { HttpError, limit, ok } from "../http";
-
+import { Router } from "express";
+import { db, dayMs, env } from "../config.js";
+import { HttpError, limit, ok } from "../http.js";
 export const adminCookie = "vff_admin";
 const anonymousCookie = "vff_session";
 const cookieOptions = {
@@ -10,11 +9,11 @@ const cookieOptions = {
   secure: env.COOKIE_SECURE ?? env.NODE_ENV === "production",
   sameSite: env.COOKIE_SAME_SITE,
 };
-export function hashToken(token: string) {
+export function hashToken(token) {
   return createHash("sha256").update(token).digest("hex");
 }
-export function cookieHash(req: Request, name: string) {
-  const token: unknown = req.cookies[name];
+export function cookieHash(req, name) {
+  const token = req.cookies[name];
   return typeof token === "string" && /^[A-Za-z0-9_-]{43}$/.test(token)
     ? hashToken(token)
     : undefined;
@@ -22,19 +21,14 @@ export function cookieHash(req: Request, name: string) {
 export function newToken() {
   return randomBytes(32).toString("base64url");
 }
-export function setCookie(
-  res: Response,
-  name: string,
-  token: string,
-  expires: Date,
-) {
+export function setCookie(res, name, token, expires) {
   res.cookie(name, token, {
     ...cookieOptions,
     path: name === adminCookie ? "/admin" : "/",
     expires,
   });
 }
-export function clearAdminCookie(res: Response) {
+export function clearAdminCookie(res) {
   res.clearCookie(adminCookie, { ...cookieOptions, path: "/admin" });
 }
 const anonymousSelect = {
@@ -42,8 +36,8 @@ const anonymousSelect = {
   createdAt: true,
   lastActivityAt: true,
   expiresAt: true,
-} as const;
-async function activeSession(req: Request) {
+};
+async function activeSession(req) {
   const tokenHash = cookieHash(req, anonymousCookie);
   if (!tokenHash) return null;
   return db.anonymousSession.findUnique({
@@ -51,7 +45,7 @@ async function activeSession(req: Request) {
     select: anonymousSelect,
   });
 }
-export async function requireAnonymous(req: Request) {
+export async function requireAnonymous(req) {
   const session = await activeSession(req);
   if (!session)
     throw new HttpError(
@@ -62,7 +56,7 @@ export async function requireAnonymous(req: Request) {
   await touchSession(session.id);
   return session;
 }
-function touchSession(id: number) {
+function touchSession(id) {
   const now = new Date();
   return db.anonymousSession.update({
     where: { id },
@@ -92,7 +86,6 @@ sessionRoutes.get("/current", async (req, res) => {
   const session = await requireAnonymous(req);
   ok(res, "Session retrieved", session);
 });
-
 export async function pruneExpired() {
   const now = new Date();
   const cutoff = new Date(now.getTime() - env.RETENTION_DAYS * dayMs);

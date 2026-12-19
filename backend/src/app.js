@@ -2,25 +2,24 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { Router } from "express";
 import helmet from "helmet";
-import { db, env } from "./config";
-import { errors, HttpError, limit, ok } from "./http";
-import { analyticsRoutes, popularRoutes } from "./modules/analytics";
-import { authRoutes, login, requireAdmin } from "./modules/auth";
-import { avatarRoutes } from "./modules/avatar";
+import { db, env } from "./config.js";
+import { errors, HttpError, limit, ok } from "./http.js";
+import { analyticsRoutes, popularRoutes } from "./modules/analytics.js";
+import { authRoutes, login, requireAdmin } from "./modules/auth.js";
+import { avatarRoutes } from "./modules/avatar.js";
 import {
   adminCategoryRoutes,
   adminDressRoutes,
   publicCategoryRoutes,
   publicDressRoutes,
-} from "./modules/catalog";
+} from "./modules/catalog.js";
 import {
   dressFittingAdminRoutes,
   eventRoutes,
   fittingRoutes,
-} from "./modules/fitting";
-import { recommendationRoutes } from "./modules/recommendations";
-import { sessionRoutes } from "./modules/sessions";
-
+} from "./modules/fitting.js";
+import { recommendationRoutes } from "./modules/recommendations.js";
+import { sessionRoutes } from "./modules/sessions.js";
 export const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", env.TRUST_PROXY_HOPS);
@@ -51,7 +50,6 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json({ limit: "32kb" }), cookieParser());
-
 app.get("/health", async (_req, res) => {
   try {
     await db.$queryRaw`SELECT 1`;
@@ -69,7 +67,6 @@ app.use("/avatar", avatarRoutes);
 app.use("/sessions", sessionRoutes);
 app.use("/fitting-events", eventRoutes);
 app.use("/recommendations", recommendationRoutes);
-
 const admin = Router();
 admin.post("/auth/login", limit(10, 900_000), login);
 admin.use(requireAdmin);

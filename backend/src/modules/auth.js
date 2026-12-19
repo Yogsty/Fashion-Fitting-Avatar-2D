@@ -1,8 +1,8 @@
 import { hash, verify } from "argon2";
-import { Router, type RequestHandler } from "express";
+import { Router } from "express";
 import { z } from "zod";
-import { db, env } from "../config";
-import { HttpError, limit, ok } from "../http";
+import { db, env } from "../config.js";
+import { HttpError, limit, ok } from "../http.js";
 import {
   adminCookie,
   clearAdminCookie,
@@ -10,8 +10,7 @@ import {
   hashToken,
   newToken,
   setCookie,
-} from "./sessions";
-
+} from "./sessions.js";
 const password = z.string().min(1).max(128);
 export const newPassword = password.min(12);
 export const username = z
@@ -24,12 +23,11 @@ const adminSelect = {
   name: true,
   username: true,
   status: true,
-} as const;
+};
 const invalidCredentials = () =>
   new HttpError(401, "INVALID_CREDENTIALS", "Invalid username or password");
-let fallbackHash: Promise<string> | undefined;
-
-export const login: RequestHandler = async (req, res) => {
+let fallbackHash;
+export const login = async (req, res) => {
   const input = z.strictObject({ username, password }).parse(req.body);
   const admin = await db.admin.findUnique({
     where: { username: input.username },
@@ -67,8 +65,7 @@ export const login: RequestHandler = async (req, res) => {
   setCookie(res, adminCookie, token, expiresAt);
   ok(res, "Logged in", profile);
 };
-
-export const requireAdmin: RequestHandler = async (req, res, next) => {
+export const requireAdmin = async (req, res, next) => {
   const tokenHash = cookieHash(req, adminCookie);
   const session =
     tokenHash &&
@@ -90,7 +87,6 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
   res.locals.adminSession = session;
   next();
 };
-
 export const authRoutes = Router();
 authRoutes.get("/me", (_req, res) => {
   ok(res, "Admin retrieved", res.locals.adminSession.admin);
@@ -107,7 +103,7 @@ authRoutes.patch("/password", limit(6, 900_000), async (req, res) => {
   const input = z
     .strictObject({ currentPassword: password, newPassword })
     .parse(req.body);
-  const id: number = res.locals.adminSession.admin.id;
+  const id = res.locals.adminSession.admin.id;
   const admin = await db.admin.findUniqueOrThrow({ where: { id } });
   if (!(await verify(admin.passwordHash, input.currentPassword)))
     throw invalidCredentials();

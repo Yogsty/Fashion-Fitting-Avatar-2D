@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { Router } from "express";
-import { ok } from "../http";
-
+import { ok } from "../http.js";
 export const bodyFields = {
   bustCm: z.number().min(45).max(210),
   waistCm: z.number().min(40).max(210).nullish(),
@@ -12,11 +11,9 @@ export const avatarInput = z.strictObject({
   heightCm: z.number().min(120).max(220),
   weightKg: z.number().min(30).max(250),
 });
-const clamp = (value: number, min: number, max: number) =>
-  Math.max(min, Math.min(value, max));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-export function avatarPreview(input: z.infer<typeof avatarInput>) {
+const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+const lerp = (a, b, t) => a + (b - a) * t;
+export function avatarPreview(input) {
   const { heightCm, weightKg, bustCm } = input;
   const waistCm = input.waistCm ?? clamp(bustCm * 0.81, 40, 210);
   const hipCm = input.hipCm ?? clamp(bustCm * 1.07, 45, 230);
@@ -27,7 +24,7 @@ export function avatarPreview(input: z.infer<typeof avatarInput>) {
     clamp((weightKg / (heightCm / 100) ** 2 - 14) / 26, 0, 1),
   );
   // Ramanujan approximation for an elliptical cross-section with depth/width ratio r.
-  const width = (circumference: number) => {
+  const width = (circumference) => {
     const r = depthRatio;
     const perimeter =
       Math.PI * (3 * (1 + r) - Math.sqrt((3 + r) * (1 + 3 * r)));
@@ -43,8 +40,7 @@ export function avatarPreview(input: z.infer<typeof avatarInput>) {
   const shoulderWidth = clamp(bustWidth * 1.08, 65, 216);
   const headTop = lerp(72, 14, t);
   const ankleY = lerp(590, 660, t);
-  const y = (short: number, tall: number) =>
-    lerp(headTop, ankleY, lerp(short, tall, t));
+  const y = (short, tall) => lerp(headTop, ankleY, lerp(short, tall, t));
   return {
     input,
     algorithmVersion: "avatar-1",

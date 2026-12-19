@@ -2,17 +2,16 @@ import { Prisma } from "@prisma/client";
 import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
-import { db, logError } from "../config";
-import { HttpError, id, limit, missing, ok } from "../http";
+import { db, logError } from "../config.js";
+import { HttpError, id, limit, missing, ok } from "../http.js";
 import {
   adminDressTransaction,
   imageFields,
   notReady,
   publicDress,
-} from "./catalog";
-import { requireAnonymous } from "./sessions";
-import { cleanupImage, uploadImage, uploadLimit } from "./storage";
-
+} from "./catalog.js";
+import { requireAnonymous } from "./sessions.js";
+import { cleanupImage, uploadImage, uploadLimit } from "./storage.js";
 const cm = z.number().gt(0).max(350);
 const bodyRange = z
   .strictObject({
@@ -40,9 +39,9 @@ const measurementFields = z.strictObject({
   sleeveCm: z.number().min(0).max(150).nullish(),
   bodyFit: bodyFitSchema,
 });
-function validateMeasurement(value: z.infer<typeof measurementFields>) {
+function validateMeasurement(value) {
   const measurement = measurementFields.parse(value);
-  for (const dimension of ["bust", "waist", "hip"] as const) {
+  for (const dimension of ["bust", "waist", "hip"]) {
     const range = measurement.bodyFit[dimension];
     const garment = measurement[`${dimension}Cm`];
     if (
@@ -96,7 +95,6 @@ export const anchorInput = z
       message: "Invalid shoulder placement or vertical anchor order",
     },
   );
-
 export const fittingRoutes = Router();
 fittingRoutes.get("/:id/fitting", async (req, res) => {
   const dress = await db.dress.findUnique({
@@ -134,7 +132,6 @@ fittingRoutes.get("/:id/fitting", async (req, res) => {
     },
   });
 });
-
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -164,7 +161,6 @@ const multipartFields = z.strictObject({
     .optional(),
   replaceImageId: id.optional(),
 });
-
 export const dressFittingAdminRoutes = Router();
 dressFittingAdminRoutes.param("id", (_req, res, next, value) => {
   res.locals.dressId = id.parse(value);
@@ -180,7 +176,7 @@ dressFittingAdminRoutes.get("/:id/measurements", async (_req, res) => {
 });
 dressFittingAdminRoutes.post("/:id/measurements", async (req, res) => {
   const data = validateMeasurement(measurementFields.parse(req.body));
-  const dressId: number = res.locals.dressId;
+  const dressId = res.locals.dressId;
   const measurement = await adminDressTransaction(dressId, (tx) =>
     tx.dressMeasurement.create({ data: { dressId, ...data } }),
   );
@@ -258,7 +254,7 @@ dressFittingAdminRoutes.post(
     const fields = multipartFields.parse(req.body);
     if (!req.file)
       throw new HttpError(400, "FILE_REQUIRED", "Image file is required");
-    const dressId: number = res.locals.dressId;
+    const dressId = res.locals.dressId;
     if (
       !(await db.dress.findUnique({
         where: { id: dressId },
@@ -322,12 +318,7 @@ dressFittingAdminRoutes.post(
     ok(res, "Image uploaded", { ...saved.image, storageCleanupPending }, 201);
   },
 );
-async function demoteImage(
-  tx: Prisma.TransactionClient,
-  dressId: number,
-  imageType: "catalog" | "fitting",
-  except?: number,
-) {
+async function demoteImage(tx, dressId, imageType, except) {
   if (imageType === "fitting")
     await tx.dressAnchor.deleteMany({
       where: { dressId, ...(except && { dressImageId: { not: except } }) },
@@ -387,7 +378,7 @@ dressFittingAdminRoutes.get("/:id/anchors", async (_req, res) => {
 });
 dressFittingAdminRoutes.put("/:id/anchors", async (req, res) => {
   const { coordinateSystem, ...input } = anchorInput.parse(req.body);
-  const dressId: number = res.locals.dressId;
+  const dressId = res.locals.dressId;
   const anchor = await adminDressTransaction(dressId, async (tx) => {
     const image = await tx.dressImage.findUnique({
       where: {
@@ -418,7 +409,6 @@ dressFittingAdminRoutes.put("/:id/anchors", async (req, res) => {
   });
   ok(res, "Anchors saved", { ...anchor, coordinateSystem });
 });
-
 const eventKey = z.string().regex(/^[a-z0-9_-]{8,64}$/);
 const eventInput = z
   .strictObject({

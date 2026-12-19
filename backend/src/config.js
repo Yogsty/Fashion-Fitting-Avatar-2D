@@ -2,11 +2,9 @@ import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "@prisma/client";
 import { z } from "zod";
-
 const bool = z.enum(["true", "false"]).transform((value) => value === "true");
-const int = (min: number, max: number, fallback: number) =>
+const int = (min, max, fallback) =>
   z.coerce.number().int().min(min).max(max).default(fallback);
-
 export const env = z
   .object({
     NODE_ENV: z
@@ -79,12 +77,11 @@ export const env = z
     "Secure cookies required in production or with SameSite=None",
   )
   .parse(process.env);
-
 export const db = new PrismaClient({
   adapter: new PrismaMariaDb(env.DATABASE_URL),
 });
 export const dayMs = 86_400_000;
-export function logError(event: string, error: unknown) {
+export function logError(event, error) {
   console.error(
     JSON.stringify({
       level: "error",

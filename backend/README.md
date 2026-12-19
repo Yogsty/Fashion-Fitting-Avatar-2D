@@ -12,7 +12,7 @@ npm ci
 Copy-Item .env.example .env
 ```
 
-Jalankan SQL berikut melalui akun MySQL yang berwenang. Konfigurasi lokal bawaan memakai MySQL Laragon dengan akun root tanpa password (`mysql://root:@localhost:3306/virtual_fashion_fitting`). Sesuaikan `DATABASE_URL` di `.env` jika konfigurasi MySQL berbeda. Encode karakter khusus pada kredensial URL. Akun migration memerlukan hak DDL pada database proyek. Akun runtime production dapat dibatasi pada operasi baca dan tulis data.
+Jalankan SQL berikut melalui akun MySQL yang berwenang. Konfigurasi lokal bawaan memakai MySQL Laragon dengan akun root tanpa password (`mysql://root@localhost:3306/virtual_fashion_fitting`). Sesuaikan `DATABASE_URL` di `.env` jika konfigurasi MySQL berbeda. Encode karakter khusus pada kredensial URL. Akun migration memerlukan hak DDL pada database proyek. Akun runtime production dapat dibatasi pada operasi baca dan tulis data.
 
 ```sql
 CREATE DATABASE IF NOT EXISTS virtual_fashion_fitting CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

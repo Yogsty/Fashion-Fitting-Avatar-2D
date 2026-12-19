@@ -87,6 +87,7 @@ export function logError(event, error) {
       level: "error",
       event,
       type: error instanceof Error ? error.name : typeof error,
+      code: typeof error?.code === "string" ? error.code : undefined,
     }),
   );
 }

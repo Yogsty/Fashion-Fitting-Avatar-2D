@@ -3,7 +3,8 @@ import { db, env, logError } from "./config.js";
 import { pruneExpired } from "./modules/sessions.js";
 async function start() {
   await db.$connect();
-  const server = app.listen(env.PORT, () =>
+  const server = app.listen(env.PORT);
+  server.on("listening", () =>
     console.log(
       JSON.stringify({ level: "info", event: "listening", port: env.PORT }),
     ),

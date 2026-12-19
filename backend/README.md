@@ -12,7 +12,7 @@ npm ci
 Copy-Item .env.example .env
 ```
 
-Jalankan SQL berikut melalui akun MySQL yang berwenang, lalu arahkan `DATABASE_URL` di `.env` ke database tersebut. Encode karakter khusus pada kredensial URL. Akun migration memerlukan hak DDL pada database proyek. Akun runtime dapat dibatasi pada operasi baca dan tulis data.
+Jalankan SQL berikut melalui akun MySQL yang berwenang. Konfigurasi lokal bawaan memakai MySQL Laragon dengan akun root tanpa password (`mysql://root:@localhost:3306/virtual_fashion_fitting`). Sesuaikan `DATABASE_URL` di `.env` jika konfigurasi MySQL berbeda. Encode karakter khusus pada kredensial URL. Akun migration memerlukan hak DDL pada database proyek. Akun runtime production dapat dibatasi pada operasi baca dan tulis data.
 
 ```sql
 CREATE DATABASE IF NOT EXISTS virtual_fashion_fitting CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -135,21 +135,6 @@ npm run build
 npm test
 ```
 
-Untuk integrasi, buat database uji MySQL dengan nama berakhiran `_test`, terapkan migration, lalu berikan URL yang sama ke Vitest. Tes hanya membuat dan membersihkan fixture miliknya.
+Pengembangan lokal menggunakan satu database utama, `virtual_fashion_fitting`. Secara default, Vitest menjalankan unit dan pengujian HTTP yang tidak perlu database. Pengujian alur admin dengan database utama dan Cloudinary dapat dilakukan melalui Playwright di frontend menggunakan fixture sementara. Lihat [panduan pengujian frontend](../frontend/README.md).
 
-```powershell
-$env:TEST_DATABASE_URL = 'mysql://USER:PASSWORD@127.0.0.1:3306/virtual_fashion_fitting_test'
-$env:DATABASE_URL = $env:TEST_DATABASE_URL
-npx prisma migrate deploy
-npm test
-Remove-Item Env:DATABASE_URL
-Remove-Item Env:TEST_DATABASE_URL
-```
-
-Vitest membaca `TEST_DATABASE_URL` dari environment atau `.env`. Tanpa URL uji, Vitest menjalankan unit dan pengujian HTTP yang tidak perlu database. Untuk menjalankan pengujian Cloudinary langsung, isi kredensial akun development di .env, siapkan TEST_DATABASE_URL seperti di atas, dan jalankan perintah berikut. Tes mengunggah fixture PNG transparan, memeriksa hasil unduhan, mengganti aset, memeriksa invalidasi anchor, lalu menghapus aset uji.
-
-```powershell
-$env:TEST_CLOUDINARY = 'true'
-npm test
-Remove-Item Env:TEST_CLOUDINARY
-```
+Pengujian integrasi backend terisolasi bersifat opsional dan hanya dijalankan jika `TEST_DATABASE_URL` diisi secara eksplisit dengan database terpisah yang sudah tersedia. Proyek tidak membuat database testing saat dijalankan.

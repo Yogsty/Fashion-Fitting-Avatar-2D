@@ -4,12 +4,7 @@ import svelte from "eslint-plugin-svelte";
 import globals from "globals";
 export default ts.config(
   {
-    ignores: [
-      ".svelte-kit/**",
-      "build/**",
-      "playwright-report/**",
-      "test-results*/**",
-    ],
+    ignores: [".svelte-kit/**", "build/**"],
   },
   js.configs.recommended,
   ...ts.configs.recommended,

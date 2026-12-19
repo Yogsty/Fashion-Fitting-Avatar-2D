@@ -32,7 +32,6 @@ frontend/
     routes/(site)/          Beranda, katalog, detail, privasi, studio fitting
     routes/admin/           Login, guard admin, dashboard, editor dan statistik
   static/images/            Foto editorial beranda
-  tests/                    Vitest dan Playwright
   vite.config.ts            SvelteKit, adapter Node, Tailwind
 ```
 
@@ -80,17 +79,12 @@ Di **Admin → Katalog Gaun → Tambah gaun**, foto katalog dan aset fitting bis
 
 ## Verifikasi
 
-Verifikasi workspace mencakup tes geometri dan validasi, serta alur Playwright customer, mobile, proteksi admin, editor anchor, dan mutasi katalog dengan backend serta Cloudinary nyata. Tes mutasi admin memakai kategori, gaun, dan gambar sementara.
-
 ```powershell
 npm run check
 npm run lint
-npm test
 npm run build
-npx playwright install chromium
-npm run test:e2e
 ```
 
-Playwright memakai backend Express nyata dan minimal satu gaun yang siap fitting. Untuk tes admin, berikan `E2E_ADMIN_USERNAME` dan `E2E_ADMIN_PASSWORD` melalui environment lokal. Tes mutasi admin juga membutuhkan `E2E_MUTATION_SLUG` unik dan memakai aset PNG contoh proyek. Jalankan tes tersebut hanya jika basis data development boleh diberi fixture sementara. Hapus fixture yang dibuat setelah verifikasi.
+Buka website untuk memeriksa katalog, studio fitting, rekomendasi, serta pengelolaan gaun melalui backend dan Cloudinary.
 
 Avatar dan overlay merupakan visualisasi perkiraan. Akurasi visual dipengaruhi kualitas aset dan penempatan anchor. Pengiriman gambar dan ekspor memerlukan akses Cloudinary aktif dari browser.

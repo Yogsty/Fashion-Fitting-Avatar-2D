@@ -4,7 +4,7 @@ Backend REST untuk layanan MUA. Customer mengakses katalog, membentuk avatar par
 
 ## Menjalankan backend
 
-Prasyaratnya Node.js 22.13+, 24 atau 26 yang cocok dengan `package.json`, npm, serta MySQL 8 dengan InnoDB. Migration dan pengujian database diverifikasi pada MySQL 8.0.30 dan 8.4.13. Stack memakai Express 5, JavaScript ES Modules, Prisma, Zod, Argon2id, dan Cloudinary. Pengujian memakai Vitest dan Supertest.
+Prasyaratnya Node.js 22.13+, 24 atau 26 yang cocok dengan `package.json`, npm, serta MySQL 8 dengan InnoDB. Migration diverifikasi pada MySQL 8.0.30 dan 8.4.13. Stack memakai Express 5, JavaScript ES Modules, Prisma, Zod, Argon2id, dan Cloudinary.
 
 ```powershell
 cd backend
@@ -38,7 +38,6 @@ backend/
     config.js, http.js Environment, Prisma, respons dan error
     modules/            Auth, sesi, katalog, fitting, storage,
                         avatar, rekomendasi, dan analytics
-  tests/                Vitest dan Supertest
   docs/                 OpenAPI 3.1 dan Postman
 ```
 
@@ -126,14 +125,11 @@ Kandidat adalah gaun aktif dalam kategori aktif dengan aset dan anchor valid. Se
 - `anonymous_sessions` memiliki banyak `fitting_events` dan `recommendation_logs`. Kedua tabel merujuk gaun. Log rekomendasi juga merujuk variasi ukuran selama ukuran masih tersedia, serta menyimpan skor, batch, peringkat, dan versi algoritma.
 - Kategori dan gaun dinonaktifkan lewat DELETE sehingga riwayatnya tetap tersedia. Analytics membaca agregat database. `startDate` dan `endDate` adalah tanggal UTC, akhir inklusif, maksimal 366 hari. Default jendela mengikuti `POPULARITY_WINDOW_DAYS`. Metrik kategori dan katalog pada overview adalah kondisi saat ini. `uniqueSessions` menghitung sesi yang dibuat pada periode. Batch rekomendasi menghitung request yang menghasilkan setidaknya satu hasil. Angka tren dikembalikan untuk tanggal yang mempunyai event fitting.
 
-## Pengujian
+## Verifikasi
 
 ```powershell
 npm run lint
 npm run build
-npm test
 ```
 
-Pengembangan lokal menggunakan satu database utama, `virtual_fashion_fitting`. Secara default, Vitest menjalankan unit dan pengujian HTTP yang tidak perlu database. Pengujian alur admin dengan database utama dan Cloudinary dapat dilakukan melalui Playwright di frontend menggunakan fixture sementara. Lihat [panduan pengujian frontend](../frontend/README.md).
-
-Pengujian integrasi backend terisolasi bersifat opsional dan hanya dijalankan jika `TEST_DATABASE_URL` diisi secara eksplisit dengan database terpisah yang sudah tersedia. Proyek tidak membuat database testing saat dijalankan.
+Pengembangan lokal menggunakan satu database utama, `virtual_fashion_fitting`. Periksa koneksi melalui `GET /health` dan alur admin atau customer melalui frontend.

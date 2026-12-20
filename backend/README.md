@@ -18,7 +18,7 @@ Jalankan SQL berikut melalui akun MySQL yang berwenang. Konfigurasi lokal bawaan
 CREATE DATABASE IF NOT EXISTS virtual_fashion_fitting CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Isi `SEED_ADMIN_USERNAME` dan `SEED_ADMIN_PASSWORD` untuk membuat admin pertama. Password baru membutuhkan minimal 12 karakter. Aktifkan `SEED_DEMO_DATA=true` di development untuk menambah kategori, gaun draft, dan variasi ukuran. Seed yang diulang mempertahankan kredensial admin dan data demo yang sudah ada. Sebelum upload, isi ketiga variabel Cloudinary. `FRONTEND_ORIGIN` harus menunjuk tepat ke origin SvelteKit.
+Isi `SEED_ADMIN_USERNAME` dan `SEED_ADMIN_PASSWORD` untuk membuat admin pertama. Seed development menerima password enam digit atau minimal 12 karakter. Password production dan perubahan password melalui pengaturan akun membutuhkan minimal 12 karakter. Aktifkan `SEED_DEMO_DATA=true` di development untuk menambah kategori, gaun draft, dan variasi ukuran. Seed yang diulang mempertahankan kredensial admin dan data demo yang sudah ada. Sebelum upload, isi ketiga variabel Cloudinary. `FRONTEND_ORIGIN` harus menunjuk tepat ke origin SvelteKit.
 
 ```powershell
 npx prisma migrate deploy
@@ -108,15 +108,15 @@ Masukkan anchor melalui PUT setelah aset fitting utama tersedia. Koordinat norma
 
 Database diubah secara transaksional sebelum aset lama dihapus. Bila hasil respons melaporkan `storageCleanupPending`, ambil public ID dari structured log lalu ulangi penghapusan melalui Cloudinary setelah memeriksa referensinya. Kegagalan Cloudinary saat konfigurasi belum terisi menghasilkan HTTP 503.
 
-## Avatar parametrik
+## Avatar dan rekomendasi
 
-`POST /avatar/preview` mengembalikan input tervalidasi, viewBox `[0,0,300,700]`, lebar bagian tubuh, anchor tubuh, versi algoritma, dan sumber ukuran. Tinggi badan dinormalisasi dan dipakai untuk interpolasi posisi serta proporsi vertikal. Setiap lingkar torso dimodelkan sebagai penampang elips. Untuk rasio kedalaman terhadap lebar `r`, aproksimasi Ramanujan memberi lebar tampak depan `2 × keliling / (π × (3(1+r) − √((3+r)(1+3r))))` sebelum konversi cm ke unit SVG. Berat hanya menyesuaikan `r` dalam rentang 0,62–0,78. Lebar dibatasi agar terlihat stabil. Waist memakai bust × 0,81 dan hip memakai bust × 1,07 ketika tidak tersedia, dengan batas teknis dan label estimasi. Frontend dapat memakai pure function yang sama tanpa Express. Avatar adalah perkiraan visual berbasis proporsi.
+Input utama avatar adalah tinggi dan berat badan. Seluruh lingkar tubuh opsional. Modul measurements.js menghasilkan ukuran efektif, sumber ukuran dan estimasi dengan model geometri deterministik. Model ini merupakan baseline heuristik yang memerlukan kalibrasi penelitian. Ukuran aktual selalu diprioritaskan.
 
-## Rekomendasi hybrid
+Rekomendasi hybrid memakai ukuran efektif, faktor aktual 1 dan estimasi 0.5, bobot dimensi 0.5/0.3/0.2 serta bobot hybrid environment 0.7/0.3. Estimasi menghasilkan status berpotensi sesuai. Cold start memakai kecocokan ukuran sepenuhnya. Snapshot skor, bobot dan sumber ukuran disimpan tanpa ukuran tubuh mentah.
 
-Kandidat adalah gaun aktif dalam kategori aktif dengan aset dan anchor valid. Setiap variasi ukuran diperiksa menggunakan ukuran aktual yang dikirim customer. Berat, tinggi, dan estimasi avatar tidak dipakai untuk scoring. Untuk dimensi `i`, `dᵢ` adalah jarak terhadap rentang tubuh. Di dalam rentang, `sᵢ = 1`. Di luar rentang tetapi masih dalam toleransi `tᵢ`, `sᵢ = 1 − 0,5 × dᵢ/tᵢ`. Apabila selisih melampaui toleransi atau tubuh lebih besar daripada lingkar fisik pakaian, variasi dikeluarkan. Bobot bust, waist, dan hip adalah 0,5, 0,3, dan 0,2. Skor dihitung dengan `C = Σ(wᵢ × sᵢ) / Σwᵢ` untuk dimensi aktual yang punya metadata. Variasi terbaik dipilih per gaun berdasarkan C, jumlah dimensi, lalu ID ukuran.
+Endpoint tambahan adalah POST /feedback, GET /admin/datasets, GET /admin/datasets/:type, GET /admin/datasets/:type/export dan GET /admin/analytics/preferences. Ekspor CSV dibaca bertahap dari database utama. Feedback bersifat opsional, dikaitkan dengan sesi dan gaun, serta mengikuti retensi aktivitas. Endpoint admin memerlukan autentikasi.
 
-`P = U/Umax` memakai jumlah sesi anonim unik dengan `fitting_completed` pada jendela popularitas. `Umax` mencakup katalog aktif dan kategori aktif. `R = αC + βP` memakai bobot awal penelitian 0,7 dan 0,3, dengan jumlah bobot wajib 1. Saat cold start, P bernilai 0, bobot aktif menjadi 1 dan 0, dan respons menandai `popularityAvailable: false`. Urutan akhir memakai R turun, C turun, lalu ID gaun naik. Request limit maksimum 50. Status `compatible` berarti semua dimensi ada dan berada dalam rentang. `potentially_compatible` menandai toleransi atau dimensi opsional yang hilang. Variasi `incompatible` dan `insufficient_data` dikeluarkan sebelum scoring hybrid. Skor adalah peringkat heuristik, bukan probabilitas fitting fisik.
+Anchor sisi torso opsional disimpan dalam JSON yang sama. Metadata silhouette mengendalikan deformasi regional frontend. Lihat [metode penelitian dan data dictionary](../research/README.md) untuk formula, kompatibilitas, evaluasi dan keterbatasan.
 
 ## Database dan analytics
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import { track } from "./activity";
   import { resolve } from "$app/paths";
 
   import { ArrowUpRight, Shirt } from "@lucide/svelte";
@@ -9,6 +11,12 @@
   }: {
     dress: Pick<Dress, "id" | "name" | "images" | "category" | "fittingReady">;
   } = $props();
+  onMount(() => {
+    void track(dress.id, "product_view", undefined, undefined, {
+      source: "catalog",
+      action: "impression",
+    }).catch(() => {});
+  });
   let failed = $state(""),
     original = $state("");
   let image = $derived(dress.images?.[0]);

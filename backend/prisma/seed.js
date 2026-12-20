@@ -6,7 +6,10 @@ async function seed() {
   const input = z
     .object({
       SEED_ADMIN_USERNAME: username,
-      SEED_ADMIN_PASSWORD: newPassword,
+      SEED_ADMIN_PASSWORD:
+        env.NODE_ENV === "development"
+          ? z.union([newPassword, z.string().regex(/^\d{6}$/)])
+          : newPassword,
       SEED_DEMO_DATA: z.enum(["true", "false"]).default("false"),
     })
     .parse(process.env);

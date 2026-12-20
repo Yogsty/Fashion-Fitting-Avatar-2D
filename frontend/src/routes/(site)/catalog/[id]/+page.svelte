@@ -16,7 +16,10 @@
     if (seen !== dress.id) {
       seen = dress.id;
       selected = 0;
-      void track(dress.id, "product_view").catch(() => {});
+      void track(dress.id, "product_view", undefined, undefined, {
+        source: "catalog",
+        action: "detail",
+      }).catch(() => {});
     }
   });
 </script>

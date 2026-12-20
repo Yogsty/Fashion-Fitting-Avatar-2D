@@ -7,7 +7,7 @@ const required = (min: number, max: number) =>
 export const bodySchema = z.object({
   heightCm: required(120, 220),
   weightKg: required(30, 250),
-  bustCm: required(45, 210),
+  bustCm: required(45, 210).optional(),
   waistCm: required(40, 210).optional(),
   hipCm: required(45, 230).optional(),
 });
@@ -27,6 +27,9 @@ export const categorySchema = z.object({
   status: z.enum(["active", "inactive"]),
 });
 export const dressSchema = categorySchema.extend({
+  silhouette: z
+    .enum(["bodycon", "mermaid", "a_line", "ball_gown", "empire", "loose"])
+    .optional(),
   categoryId: z.number().int().positive("Pilih kategori."),
   status: z.enum(["active", "inactive", "draft"]),
 });

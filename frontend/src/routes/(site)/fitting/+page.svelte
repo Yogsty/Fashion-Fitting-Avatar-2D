@@ -18,6 +18,7 @@
     Shirt,
     X,
   } from "@lucide/svelte";
+  import Feedback from "#lib/Feedback.svelte";
   import AvatarStage from "#lib/AvatarStage.svelte";
   import {
     brand,
@@ -45,7 +46,7 @@
   const fields = [
     { key: "heightCm", label: "Tinggi badan", unit: "cm", optional: false },
     { key: "weightKg", label: "Berat badan", unit: "kg", optional: false },
-    { key: "bustCm", label: "Lingkar dada", unit: "cm", optional: false },
+    { key: "bustCm", label: "Lingkar dada", unit: "cm", optional: true },
     { key: "waistCm", label: "Lingkar pinggang", unit: "cm", optional: true },
     { key: "hipCm", label: "Lingkar pinggul", unit: "cm", optional: true },
   ] as const;
@@ -59,6 +60,8 @@
   );
   let fitted = $state<Fitting | null>(null);
   let recommendations = $state<Recommendation[]>([]);
+  let batchId = $state<string | undefined>();
+  let chosenBatch = $state<string | undefined>();
   let popularity = $state(false);
   let recBusy = $state(false),
     recError = $state(""),
@@ -91,6 +94,24 @@
     exportError = $state("");
   const assets = new SvelteMap<number, { data: Fitting; time: number }>();
 
+  let outsideSize = $derived(
+    avatar &&
+      fitted &&
+      fitted.measurements.every((size) =>
+        (["bust", "waist", "hip"] as const).some((key) => {
+          if (avatar!.measurementSources[key + "Cm"] !== "actual") return false;
+          const value = avatar!.effectiveMeasurements[`${key}Cm`],
+            range = size.bodyFit[key],
+            garment = size[`${key}Cm`];
+          return (
+            (garment != null && value > garment) ||
+            (range != null &&
+              Math.max(range.minCm - value, value - range.maxCm, 0) >
+                range.toleranceCm)
+          );
+        }),
+      ),
+  );
   let measurementsChanged = $derived(
     avatar !== null &&
       fields.some((field) => values[field.key] !== avatar?.input[field.key]),
@@ -134,7 +155,10 @@
     selected = dress;
     if (viewedKey !== String(dress.id)) {
       viewedKey = String(dress.id);
-      void track(dress.id, "product_selected").catch(() => {});
+      void track(dress.id, "product_selected", undefined, undefined, {
+        source: chosenBatch ? "recommendation" : "wardrobe",
+        recommendationBatchId: chosenBatch,
+      }).catch(() => {});
     }
     if (avatar) void applyDress(dress);
   }
@@ -170,7 +194,10 @@
       align(avatar, asset.anchorPoints, asset.image.width, asset.image.height);
       assets.set(dress.id, { data: asset, time: Date.now() });
       assetKey = crypto.randomUUID();
-      activity = track(dress.id, "fitting_started", assetKey).catch(() => null);
+      activity = track(dress.id, "fitting_started", assetKey, undefined, {
+        source: chosenBatch ? "recommendation" : "wardrobe",
+        recommendationBatchId: chosenBatch,
+      }).catch(() => null);
       fitted = asset;
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -189,12 +216,10 @@
     const dressId = fitted.dressId;
     const start = await activity;
     if (start && assetKey === key)
-      void track(
-        dressId,
-        "fitting_completed",
-        crypto.randomUUID(),
-        start,
-      ).catch(() => {});
+      void track(dressId, "fitting_completed", crypto.randomUUID(), start, {
+        source: chosenBatch ? "recommendation" : "wardrobe",
+        recommendationBatchId: chosenBatch,
+      }).catch(() => {});
   }
   function failedAsset(key: string) {
     if (assetKey !== key) return;
@@ -254,13 +279,14 @@
       sessionError = "";
       const result = await request<
         Recommendation[],
-        { popularityAvailable: boolean }
+        { popularityAvailable: boolean; recommendationBatchId?: string }
       >("/recommendations", {
         method: "POST",
-        body: { bustCm: body.bustCm, waistCm: body.waistCm, hipCm: body.hipCm },
+        body,
         signal: controller.signal,
       });
       if (!controller.signal.aborted) {
+        batchId = result.meta.recommendationBatchId;
         recommendations = result.data;
         popularity = result.meta.popularityAvailable;
         const names: Record<number, string> = {};
@@ -296,6 +322,8 @@
     currentBody = undefined;
     recommendations = [];
     selected = null;
+    chosenBatch = undefined;
+    batchId = undefined;
     avatarError = "";
     recError = "";
     avatarBusy = false;
@@ -376,7 +404,7 @@
             Masukkan ukuran Anda untuk membentuk avatar.
           </p>
           <form class="stack" onsubmit={createAvatar} novalidate>
-            {#each fields as field (field.key)}
+            {#each fields.filter((field) => !field.optional) as field (field.key)}
               <label class="field" for={field.key}
                 ><span
                   >{field.label}
@@ -404,6 +432,41 @@
                   id={field.key + "-error"}>{errors[field.key]}</small
                 >{/if}
             {/each}
+            <details>
+              <summary>Ukuran tambahan (opsional)</summary>
+              <p class="small muted">
+                Masukkan ukuran tambahan jika Anda mengetahuinya untuk
+                meningkatkan kesesuaian visual avatar dan rekomendasi gaun.
+              </p>
+              {#each fields.filter((field) => field.optional) as field (field.key)}
+                <label class="field" for={field.key}
+                  ><span
+                    >{field.label}
+                    {#if field.optional}<small class="muted">· Opsional</small
+                      >{/if}</span
+                  >
+                  <div class="unit">
+                    <input
+                      id={field.key}
+                      type="number"
+                      inputmode="decimal"
+                      step="any"
+                      placeholder="—"
+                      bind:value={values[field.key]}
+                      required={!field.optional}
+                      aria-invalid={!!errors[field.key]}
+                      aria-describedby={errors[field.key]
+                        ? field.key + "-error"
+                        : undefined}
+                    /><span>{field.unit}</span>
+                  </div></label
+                >
+                {#if errors[field.key]}<small
+                    class="field-error"
+                    id={field.key + "-error"}>{errors[field.key]}</small
+                  >{/if}
+              {/each}
+            </details>
             {#if avatarError}<p class="notice error" role="alert">
                 {avatarError}
               </p>{/if}
@@ -507,6 +570,15 @@
             >Avatar parametrik dari ukuran tubuh</span
           >{/if}
       </div>
+      {#if ready && selected}{#key assetKey}<Feedback
+            dressId={selected.id}
+            contextKey={assetKey}
+            recommendationBatchId={chosenBatch}
+          />{/key}{/if}
+      {#if outsideSize}<p class="notice">
+          Ukuran aktual Anda melampaui rentang variasi gaun yang tersedia.
+          Konfirmasikan ukuran dengan MUA sebelum memilih gaun ini.
+        </p>{/if}
       {#if fitError}<div class="notice error" role="alert">
           {fitError}
           {#if selected && avatar && selected.fittingReady !== false}<button
@@ -517,11 +589,22 @@
       {#if exportError}<p class="notice error" role="alert">
           {exportError}
         </p>{/if}
+      {#if ready && fitted && !fitted.anchorPoints.bustLeft}<p
+          class="stage-caption small muted"
+        >
+          Penyelarasan dasar. Aset ini belum memiliki titik kontur regional.
+        </p>{/if}
       {#if avatar && Object.keys(avatar.estimatedMeasurements).length}<p
           class="stage-caption small muted"
         >
           Proporsi {Object.keys(avatar.estimatedMeasurements)
-            .map((key) => (key === "waistCm" ? "pinggang" : "pinggul"))
+            .map((key) =>
+              key === "bustCm"
+                ? "dada"
+                : key === "waistCm"
+                  ? "pinggang"
+                  : "pinggul",
+            )
             .join(" dan ")} menggunakan estimasi visual.
         </p>{/if}
       {#if dev && avatar}<label class="stage-caption small muted"
@@ -556,7 +639,10 @@
               {#each wardrobeItems as dress (dress.id)}<button
                   class="wardrobe-item"
                   aria-pressed={selected?.id === dress.id}
-                  onclick={() => selectDress(dress)}
+                  onclick={() => {
+                    chosenBatch = undefined;
+                    selectDress(dress);
+                  }}
                   >{#if dress.images?.[0]}<img
                       src={publicImage(dress.images[0].imageUrl, 150)}
                       alt=""
@@ -638,17 +724,23 @@
                 >
               </div>
               <p class="small muted">
-                {item.status === "compatible"
-                  ? "Ukuran aktual berada dalam rentang gaun."
-                  : "Berpotensi sesuai. Sebagian ukuran belum lengkap atau berada dalam toleransi."}
+                {item.reason}
               </p>
               {#if popularity && item.popularityScore > 0}<span
                   class="small muted">Pernah dicoba pengunjung lain</span
                 >{/if}
+              {#if batchId}<Feedback
+                  dressId={item.id}
+                  contextKey={batchId}
+                  recommendationBatchId={batchId}
+                  measurementId={item.measurement.id}
+                />{/if}
               <button
                 class="button"
-                onclick={() => selectDress({ ...item, fittingReady: true })}
-                >Coba gaun</button
+                onclick={() => {
+                  chosenBatch = batchId;
+                  selectDress({ ...item, fittingReady: true });
+                }}>Coba gaun</button
               >
             </article>{/each}
         </div>

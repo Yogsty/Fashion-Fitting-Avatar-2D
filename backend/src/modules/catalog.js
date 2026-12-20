@@ -61,6 +61,9 @@ const shared = {
 const categoryInput = z.strictObject({ ...shared, status: status.optional() });
 const dressInput = z.strictObject({
   ...shared,
+  silhouette: z
+    .enum(["bodycon", "mermaid", "a_line", "ball_gown", "empire", "loose"])
+    .optional(),
   categoryId: z.number().int().positive().max(2147483647),
   status: dressStatus.optional(),
 });

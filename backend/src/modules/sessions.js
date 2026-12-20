@@ -95,6 +95,7 @@ export async function pruneExpired() {
         OR: [{ expiresAt: { lte: now } }, { revokedAt: { not: null } }],
       },
     }),
+    db.customerFeedback.deleteMany({ where: { createdAt: { lt: cutoff } } }),
     db.fittingEvent.deleteMany({ where: { createdAt: { lt: cutoff } } }),
     db.recommendationLog.deleteMany({ where: { createdAt: { lt: cutoff } } }),
     db.anonymousSession.deleteMany({

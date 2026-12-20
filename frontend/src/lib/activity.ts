@@ -25,18 +25,23 @@ export async function track(
   eventType: Event,
   eventKey: string = crypto.randomUUID(),
   startedEventKey?: string,
+  metadata?: {
+    source?: "catalog" | "wardrobe" | "recommendation";
+    recommendationBatchId?: string;
+    action?: "impression" | "detail";
+  },
 ) {
   await session();
   try {
     await request("/fitting-events", {
       method: "POST",
-      body: { dressId, eventType, eventKey, startedEventKey },
+      body: { dressId, eventType, eventKey, startedEventKey, metadata },
     });
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 0) throw error;
     await request("/fitting-events", {
       method: "POST",
-      body: { dressId, eventType, eventKey, startedEventKey },
+      body: { dressId, eventType, eventKey, startedEventKey, metadata },
     });
   }
   return eventKey;

@@ -1,6 +1,6 @@
-# Siluet · Virtual Fashion Fitting Avatar 2D
+# Beauty Glam by Alviqa · Virtual Fashion Fitting Avatar 2D
 
-Frontend SvelteKit untuk katalog gaun, avatar parametrik, fitting virtual, rekomendasi, dan pengelolaan koleksi MUA. Nama **Siluet** adalah identitas bawaan yang dapat diubah melalui environment. Foto editorial beranda dibuat khusus sebagai ilustrasi. Foto produk dan aset fitting berasal dari katalog backend.
+Frontend SvelteKit untuk katalog gaun, avatar parametrik, fitting virtual, rekomendasi, dan pengelolaan koleksi MUA. Nama **Beauty Glam by Alviqa** adalah identitas bawaan yang dapat diubah melalui environment. Foto editorial beranda dibuat khusus sebagai ilustrasi. Foto produk dan aset fitting berasal dari katalog backend.
 
 ## Menjalankan
 
@@ -18,7 +18,7 @@ Buka `http://localhost:5173`. Untuk produksi, jalankan `npm run build` lalu `npm
 | Variabel               | Kegunaan                                | Nilai bawaan            |
 | ---------------------- | --------------------------------------- | ----------------------- |
 | `PUBLIC_BACKEND_URL`   | Origin Express                          | `http://localhost:5000` |
-| `PUBLIC_BRAND_NAME`    | Nama yang tampil pada website dan admin | Siluet                  |
+| `PUBLIC_BRAND_NAME`    | Nama yang tampil pada website dan admin | Beauty Glam by Alviqa   |
 | `PUBLIC_BRAND_CONTACT` | Informasi kontak opsional pada footer   | Kosong                  |
 
 ## Struktur dan halaman
@@ -65,17 +65,17 @@ Klien HTTP menggunakan Fetch, pembatalan permintaan, timeout, respons error terp
 | Anchor            | GET/PUT `/admin/dresses/:id/anchors`                                                                   |
 | Analytics         | GET `/admin/analytics/overview`, `/popular-dresses`, `/fitting-trends`, `/recommendations`             |
 
-## Avatar dan fitting
+## Avatar, rekomendasi dan penelitian
 
-`AvatarStage.svelte` menggambar mannequin dengan path dari parameter geometri dan anchor hasil `/avatar/preview`. Dada, pinggang, pinggul, kepala dan anggota tubuh memakai dimensi masing-masing. ViewBox asal berasal dari backend dan diperluas jika overlay melebihi batas avatar. Estimasi pinggang atau pinggul diberi label saat input opsional kosong.
+Tinggi dan berat badan wajib. Dada, pinggang dan pinggul opsional dalam bagian ukuran tambahan. Backend menghasilkan ukuran efektif dan sumber aktual/estimasi melalui satu model geometri. Avatar SVG memiliki kontur independen. Rekomendasi memperhitungkan sumber ukuran serta menampilkan alasan hasil.
 
-Overlay SVG mengalikan koordinat ternormalisasi dengan dimensi asli gambar, memakai rasio jarak bahu untuk skala X, selisih vertikal leher–pinggul untuk skala Y, lalu menerjemahkan leher gaun ke leher avatar. Penyelarasan mengikuti kontrak backend berupa overlay 2D affine. Gaun dapat diganti tanpa meminta avatar baru. Aktivitas dimulai memakai key unik dan event selesai dikirim setelah elemen SVG memuat gambar dan frame dirender. Retry error jaringan memakai key yang sama. Rekomendasi ditampilkan dari respons algoritma backend. Ekspor merender SVG ke Canvas dan menghasilkan PNG jika gambar dapat diambil melalui CORS.
+Editor anchor mendukung tujuh titik utama dan enam titik sisi opsional. Aset lengkap memakai mesh affine regional dengan pelestarian siluet serta kelonggaran. Aset lama memakai fallback. Preview admin, studio dan ekspor menggunakan AvatarStage yang sama.
 
-Editor anchor menghitung posisi dari bounding box **gambar** saat itu, termasuk pergeseran dan zoom. Geser marker, klik pada gambar, atau masukkan nilai X/Y. Penyimpanan membutuhkan tujuh anchor dan mereferensikan ID aset aktif. Preview editor dan studio customer memakai `AvatarStage` yang sama. Mengganti aset utama memerlukan pengaturan ulang anchor sesuai perilaku backend.
+Feedback opsional terintegrasi dengan fitting dan rekomendasi. Statistik mencakup preferensi kategori, feedback, ukuran rekomendasi, pemilihan rekomendasi dan penyelesaian fitting. Menu admin Dataset (`/admin/datasets`) menyediakan preview serta tiga ekspor CSV dari database utama. Katalog memiliki satu baris per variasi ukuran. Aktivitas dan feedback memakai record terpisah. Rekomendasi menyimpan snapshot skor dan sumber ukuran tanpa nilai tubuh mentah.
 
-Backend mendukung publikasi gaun katalog yang fitting-nya belum siap. Editor menampilkan kesiapan ukuran, aset dan anchor secara terpisah. Rekomendasi saat ini tidak mengembalikan nama kategori. Antarmuka menggunakan kategori dari data katalog atau meminta detail gaun yang belum dimuat.
+Di Admin > Katalog Gaun > Tambah gaun, foto dan aset bisa dipilih sejak formulir awal. Gaun disimpan sebelum unggah. Gunakan Lanjutkan unggah bila gambar gagal dikirim.
 
-Di **Admin → Katalog Gaun → Tambah gaun**, foto katalog dan aset fitting bisa dipilih sejak formulir awal. Gaun disimpan sebelum unggah gambar. Jika unggahan gagal, gunakan **Lanjutkan unggah** untuk melengkapi gaun yang sudah dibuat, atau pilih **Buka editor gambar** untuk mengelola berkas dari editor.
+Lihat [metode dan data dictionary](../research/README.md) serta [script evaluasi](../research/evaluate.py) untuk eksperimen terpisah.
 
 ## Verifikasi
 

@@ -72,10 +72,30 @@ export const anchorInput = z
       waist: point,
       hip: point,
       hem: point,
+      bustLeft: point.optional(),
+      bustRight: point.optional(),
+      waistLeft: point.optional(),
+      waistRight: point.optional(),
+      hipLeft: point.optional(),
+      hipRight: point.optional(),
     }),
   })
   .refine(
     ({ anchorPoints: p }) => {
+      for (const key of ["bust", "waist", "hip"]) {
+        const left = p[key + "Left"],
+          right = p[key + "Right"];
+        if (Boolean(left) !== Boolean(right)) return false;
+        if (
+          left &&
+          (right[0] - left[0] < 0.02 ||
+            left[0] >= p[key][0] ||
+            right[0] <= p[key][0] ||
+            Math.abs(left[1] - p[key][1]) > 0.03 ||
+            Math.abs(right[1] - p[key][1]) > 0.03)
+        )
+          return false;
+      }
       const minShoulderY = Math.min(p.shoulderLeft[1], p.shoulderRight[1]);
       const maxShoulderY = Math.max(p.shoulderLeft[1], p.shoulderRight[1]);
       return (
@@ -100,6 +120,7 @@ fittingRoutes.get("/:id/fitting", async (req, res) => {
   const dress = await db.dress.findUnique({
     where: { id: id.parse(req.params.id), ...publicDress },
     select: {
+      silhouette: true,
       id: true,
       measurements: { orderBy: { id: "asc" } },
       anchor: { include: { image: { select: imageFields } } },
@@ -115,6 +136,7 @@ fittingRoutes.get("/:id/fitting", async (req, res) => {
   )
     throw notReady();
   ok(res, "Fitting data retrieved", {
+    silhouette: dress.silhouette,
     dressId: dress.id,
     fittingReady: true,
     image: anchor.image,
@@ -421,6 +443,13 @@ const eventInput = z
     ]),
     eventKey,
     startedEventKey: eventKey.optional(),
+    metadata: z
+      .strictObject({
+        source: z.enum(["catalog", "wardrobe", "recommendation"]).optional(),
+        action: z.enum(["impression", "detail"]).optional(),
+        recommendationBatchId: z.uuid().optional(),
+      })
+      .optional(),
   })
   .refine(
     (value) =>
@@ -435,6 +464,17 @@ export const eventRoutes = Router();
 eventRoutes.post("/", limit(120), async (req, res) => {
   const { startedEventKey, ...data } = eventInput.parse(req.body);
   const sessionId = (await requireAnonymous(req)).id;
+  if (
+    data.metadata?.recommendationBatchId &&
+    !(await db.recommendationLog.findFirst({
+      where: {
+        sessionId,
+        dressId: data.dressId,
+        recommendationBatchId: data.metadata.recommendationBatchId,
+      },
+    }))
+  )
+    throw new HttpError(422, "INVALID_BATCH", "Invalid recommendation source");
   const key = { sessionId, eventKey: data.eventKey };
   const where = { sessionId_eventKey: key };
   const result = await adminDressTransaction(data.dressId, async (tx) => {

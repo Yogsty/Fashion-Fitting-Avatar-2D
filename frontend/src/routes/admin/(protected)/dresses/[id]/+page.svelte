@@ -35,6 +35,7 @@
     name: "",
     slug: "",
     description: "",
+    silhouette: "a_line",
     categoryId: 0,
     status: "draft" as Status,
   });
@@ -79,6 +80,7 @@
       name: current?.name ?? "",
       slug: current?.slug ?? "",
       description: current?.description ?? "",
+      silhouette: current?.silhouette ?? "a_line",
       categoryId: current?.categoryId ?? 0,
       status: current?.status ?? "draft",
     };
@@ -271,6 +273,13 @@
             ><option value="draft">Draf</option><option value="active"
               >Aktif</option
             ><option value="inactive">Nonaktif</option></select
+          ></label
+        >
+        <label class="field"
+          >Siluet<select bind:value={draft.silhouette}
+            >{#each ["bodycon", "mermaid", "a_line", "ball_gown", "empire", "loose"] as value (value)}<option
+                {value}>{value.replaceAll("_", " ")}</option
+              >{/each}</select
           ></label
         >
         <label class="field wide"

@@ -68,6 +68,32 @@
       </p>{/if}
   </section>
 </div>
+{#if detail && data.preferences}<section class="outlined stack">
+    <h2 class="small-title">Preferensi pengunjung</h2>
+    <p>
+      Fitting selesai {data.preferences.completionRate === null
+        ? "Belum ada data"
+        : (data.preferences.completionRate * 100).toFixed(1) + "%"} - Rekomendasi
+      dipilih {data.preferences.acceptanceRate === null
+        ? "Belum ada data"
+        : (data.preferences.acceptanceRate * 100).toFixed(1) + "%"}
+    </p>
+    <p class="small muted">
+      Pemilihan dari hasil rekomendasi dibanding seluruh hasil yang ditampilkan
+      pada periode ini.
+    </p>
+    {#each [{ label: "Kategori dipilih", values: data.preferences.categories }, { label: "Ukuran direkomendasikan", values: data.preferences.sizes }] as group (group.label)}<h3
+      >
+        {group.label}
+      </h3>
+      {#each Object.entries(group.values) as [name, count] (name)}<p>
+          {name} - {count}
+        </p>{/each}{/each}
+    <h3>Penilaian pelanggan (nilai 1 / 2 / 3)</h3>
+    {#each Object.entries(data.preferences.ratings) as [name, counts] (name)}<p>
+        {name} - {counts.join(" / ")}
+      </p>{/each}
+  </section>{/if}
 {#if detail}
   <section class="stack">
     <h2 class="small-title">Riwayat fitting harian</h2>

@@ -26,7 +26,20 @@ export async function analytics(
         )
       : Promise.resolve(null),
   ]);
+  const preferences = includeRecommendations
+    ? (
+        await request<{
+          categories: Record<string, number>;
+          ratings: Record<string, number[]>;
+          sizes: Record<string, number>;
+          completionRate: number | null;
+          acceptanceRate: number | null;
+          accepted: number;
+        }>("/admin/analytics/preferences" + qs, opts)
+      ).data
+    : null;
   return {
+    preferences,
     summary: summary.data,
     trend: trend.data,
     popular: popular.data,

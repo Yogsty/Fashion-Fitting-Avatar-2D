@@ -20,6 +20,11 @@ import {
 } from "./modules/fitting.js";
 import { recommendationRoutes } from "./modules/recommendations.js";
 import { sessionRoutes } from "./modules/sessions.js";
+import {
+  feedbackRoutes,
+  datasetRoutes,
+  preferenceRoutes,
+} from "./modules/research.js";
 export const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", env.TRUST_PROXY_HOPS);
@@ -67,13 +72,15 @@ app.use("/avatar", avatarRoutes);
 app.use("/sessions", sessionRoutes);
 app.use("/fitting-events", eventRoutes);
 app.use("/recommendations", recommendationRoutes);
+app.use("/feedback", feedbackRoutes);
 const admin = Router();
 admin.post("/auth/login", limit(10, 900_000), login);
 admin.use(requireAdmin);
 admin.use("/auth", authRoutes);
 admin.use("/categories", adminCategoryRoutes);
 admin.use("/dresses", adminDressRoutes, dressFittingAdminRoutes);
-admin.use("/analytics", analyticsRoutes);
+admin.use("/analytics", analyticsRoutes, preferenceRoutes);
+admin.use("/datasets", datasetRoutes);
 app.use("/admin", admin);
 app.use((_req, _res, next) =>
   next(new HttpError(404, "NOT_FOUND", "Endpoint not found")),

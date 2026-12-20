@@ -4,6 +4,7 @@
   import { request, message } from "./http";
   import { align, pointerAnchor } from "./geometry";
   import { anchorNames, anchorLabels } from "./types";
+  import type { RegionalAnchor } from "./types";
   import type {
     Anchor,
     Anchors,
@@ -29,12 +30,36 @@
     measurements: Measurement[];
     onDirty: (dirty: boolean) => void;
   } = $props();
+  const regional = [
+    "bustLeft",
+    "bustRight",
+    "waistLeft",
+    "waistRight",
+    "hipLeft",
+    "hipRight",
+  ] as const;
+  const allAnchors = [...anchorNames, ...regional];
+  const groups = [
+    { label: "Titik utama", names: [...anchorNames] },
+    { label: "Kontur dada", names: ["bustLeft", "bustRight"] as const },
+    { label: "Kontur pinggang", names: ["waistLeft", "waistRight"] as const },
+    { label: "Kontur pinggul", names: ["hipLeft", "hipRight"] as const },
+  ];
+  const labels = {
+    ...anchorLabels,
+    bustLeft: "Dada kiri",
+    bustRight: "Dada kanan",
+    waistLeft: "Pinggang kiri",
+    waistRight: "Pinggang kanan",
+    hipLeft: "Pinggul kiri",
+    hipRight: "Pinggul kanan",
+  };
   let points = $state<Partial<Anchors>>({});
   let baseline = $state<Partial<Anchors>>({});
   let loadedId = $state(0);
-  let chosen = $state<Anchor>("neck"),
+  let chosen = $state<Anchor | RegionalAnchor>("neck"),
     zoom = $state(1),
-    drag = $state<Anchor | null>(null),
+    drag = $state<Anchor | RegionalAnchor | null>(null),
     dragPointer = -1;
   let busy = $state(false),
     failure = $state(""),
@@ -73,7 +98,7 @@
   $effect(() => {
     onDirty(JSON.stringify(points) !== JSON.stringify(baseline));
   });
-  function set(name: Anchor, point: Point) {
+  function set(name: Anchor | RegionalAnchor, point: Point) {
     points = { ...points, [name]: point };
     success = "";
   }
@@ -87,7 +112,7 @@
     if (event.detail === 0) return;
     set(chosen, position(event));
   }
-  function begin(event: PointerEvent, name: Anchor) {
+  function begin(event: PointerEvent, name: Anchor | RegionalAnchor) {
     if (event.button !== 0) return;
     drag = name;
     dragPointer = event.pointerId;
@@ -105,7 +130,7 @@
       dragPointer = -1;
     }
   }
-  function adjust(name: Anchor, axis: 0 | 1, value: number) {
+  function adjust(name: Anchor | RegionalAnchor, axis: 0 | 1, value: number) {
     if (!Number.isFinite(value)) return;
     const source = points[name] ?? [0.5, 0.5];
     const next: Point = [source[0], source[1]];
@@ -196,6 +221,13 @@
     Pilih anchor lalu klik pada aset. Geser marker atau masukkan X dan Y untuk
     penempatan presisi.
   </p>
+  <p class="small muted">
+    {regional.filter((name) => points[name]).length}/6 titik kontur ditempatkan.
+  </p>
+  <p class="small muted">
+    Tujuh titik utama wajib. Lengkapi pasangan sisi dada, pinggang, dan pinggul
+    untuk deformasi regional. Aset lama memakai penyelarasan dasar.
+  </p>
   <div class="editor-grid">
     <div class="editor checker">
       <div
@@ -209,21 +241,34 @@
           alt="Aset gaun yang akan diatur anchor-nya"
           draggable="false"
         />
+        <svg
+          viewBox="0 0 1 1"
+          preserveAspectRatio="none"
+          style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"
+          >{#each ["bust", "waist", "hip"] as key (key)}{#if points[key as Anchor]}<line
+                x1="0"
+                x2="1"
+                y1={points[key as Anchor]![1]}
+                y2={points[key as Anchor]![1]}
+                stroke="#782c47"
+                stroke-width="0.002"
+              />{/if}{/each}</svg
+        >
         <button
           class="place"
           aria-label={"Tempatkan " +
-            anchorLabels[chosen] +
+            labels[chosen] +
             " dengan pointer. Gunakan kolom koordinat untuk keyboard."}
           onclick={place}
         ></button>
-        {#each anchorNames as name (name)}
+        {#each allAnchors as name (name)}
           {@const point = points[name]}
           {#if point}<button
               class="marker"
               class:selected={chosen === name}
               type="button"
-              aria-label={anchorLabels[name] + " marker"}
-              title={anchorLabels[name]}
+              aria-label={labels[name] + " marker"}
+              title={labels[name]}
               style:left={point[0] * 100 + "%"}
               style:top={point[1] * 100 + "%"}
               onpointerdown={(event) => begin(event, name)}
@@ -238,8 +283,10 @@
     <div class="outlined stack">
       <label class="field"
         >Jenis anchor<select bind:value={chosen}
-          >{#each anchorNames as name (name)}<option value={name}
-              >{anchorLabels[name]}</option
+          >{#each groups as group (group.label)}<optgroup label={group.label}
+              >{#each group.names as name (name)}<option value={name}
+                  >{labels[name]}</option
+                >{/each}</optgroup
             >{/each}</select
         ></label
       >
@@ -268,11 +315,11 @@
         >
       </div>
       <ol class="stack anchors">
-        {#each anchorNames as name (name)}<li>
+        {#each allAnchors as name (name)}<li>
             <button
               class="text-link"
               class:current={name === chosen}
-              onclick={() => (chosen = name)}>{anchorLabels[name]}</button
+              onclick={() => (chosen = name)}>{labels[name]}</button
             ><small
               >{points[name]?.map((value) => value.toFixed(3)).join(", ") ??
                 "Belum ditempatkan"}</small

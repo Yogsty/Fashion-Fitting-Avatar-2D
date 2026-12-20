@@ -10,7 +10,7 @@ export const variables = defineEnvVars({
   },
   PUBLIC_BRAND_NAME: {
     public: true,
-    schema: z.string().trim().min(1).default("Siluet"),
+    schema: z.string().trim().min(1).default("Beauty Glam by Alviqa"),
   },
   PUBLIC_BRAND_CONTACT: { public: true, schema: z.string().default("") },
 });

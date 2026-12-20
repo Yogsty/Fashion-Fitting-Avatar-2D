@@ -69,10 +69,12 @@ model Category {
 }
 
 model Dress {
+  feedback        CustomerFeedback[]
   id              Int                 @id @default(autoincrement())
   categoryId      Int                 @map("category_id")
   name            String              @db.VarChar(120)
   slug            String              @unique @db.VarChar(120)
+  silhouette      String              @default("a_line") @db.VarChar(32)
   description     String?             @db.Text
   status          DressStatus         @default(draft)
   createdAt       DateTime            @default(now()) @map("created_at")
@@ -110,6 +112,7 @@ model DressImage {
 }
 
 model DressMeasurement {
+  feedback        CustomerFeedback[]
   id              Int                 @id @default(autoincrement())
   dressId         Int                 @map("dress_id")
   sizeLabel       String              @map("size_label") @db.VarChar(32)
@@ -145,6 +148,7 @@ model DressAnchor {
 }
 
 model AnonymousSession {
+  feedback        CustomerFeedback[]
   id              Int                 @id @default(autoincrement())
   tokenHash       String              @unique @map("token_hash") @db.Char(64)
   createdAt       DateTime            @default(now()) @map("created_at")
@@ -163,6 +167,7 @@ model FittingEvent {
   sessionId Int              @map("session_id")
   dressId   Int              @map("dress_id")
   eventType EventType        @map("event_type")
+  metadata  Json?
   eventKey  String           @map("event_key") @db.VarChar(64)
   createdAt DateTime         @default(now()) @map("created_at")
   session   AnonymousSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
@@ -184,6 +189,7 @@ model RecommendationLog {
   popularityScore       Float             @map("popularity_score")
   finalScore            Float             @map("final_score")
   rank                  Int
+  metadata              Json?
   algorithmVersion      String            @map("algorithm_version") @db.VarChar(32)
   createdAt             DateTime          @default(now()) @map("created_at")
   session               AnonymousSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
@@ -193,4 +199,28 @@ model RecommendationLog {
   @@unique([recommendationBatchId, rank])
   @@index([createdAt, dressId])
   @@map("recommendation_logs")
+}
+
+model CustomerFeedback {
+  session               AnonymousSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade, map: "feedback_session")
+  dress                 Dress             @relation(fields: [dressId], references: [id], onDelete: Restrict, map: "feedback_dress")
+  measurement           DressMeasurement? @relation(fields: [measurementId], references: [id], onDelete: SetNull, map: "feedback_measurement")
+  id                    Int               @id @default(autoincrement())
+  sessionId             Int               @map("session_id")
+  dressId               Int               @map("dress_id")
+  measurementId         Int?              @map("measurement_id")
+  recommendationBatchId String?           @map("recommendation_batch_id") @db.Char(36)
+  contextKey            String            @map("context_key") @db.VarChar(64)
+  visual                Int?
+  relevance             Int?
+  interest              Int?
+  algorithmVersion      String            @map("algorithm_version") @db.VarChar(32)
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+
+  @@unique([sessionId, dressId, contextKey], map: "feedback_context")
+  @@index([createdAt], map: "feedback_time")
+  @@index([dressId], map: "feedback_dress")
+  @@index([measurementId], map: "feedback_measurement")
+  @@map("customer_feedback")
 }

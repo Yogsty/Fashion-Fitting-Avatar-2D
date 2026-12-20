@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db, env } from "../config.js";
 import { limit, ok } from "../http.js";
 import { uniquePopularity, popularityPeriod } from "./analytics.js";
+import { resolveMeasurements } from "./measurements.js";
 import { bodyFields } from "./avatar.js";
 import { catalogImages, publicDress, readyDress } from "./catalog.js";
 import { bodyFitSchema } from "./fitting.js";
@@ -15,10 +16,12 @@ const inputSchema = z.strictObject({
   weightKg: z.number().min(30).max(250).optional(),
   limit: z.number().int().min(1).max(50).default(12),
 });
-export function scoreSize(body, fit, garment) {
+export function scoreSize(body, fit, garment, sources = {}) {
   const weights = { bust: 0.5, waist: 0.3, hip: 0.2 };
   const dimensionsUsed = [];
   const limitations = [];
+  const dimensionScores = {};
+  let actualCount = 0;
   let weighted = 0;
   let totalWeight = 0;
   let incompatible = false;
@@ -35,18 +38,22 @@ export function scoreSize(body, fit, garment) {
       );
       continue;
     }
-    const weight = weights[dimension];
+    const actual = sources[`${dimension}Cm`] !== "estimated";
+    if (actual) actualCount++;
+    else limitations.push(dimension + "_estimated");
+    const weight = weights[dimension] * (actual ? 1 : 0.5);
     const distance = Math.max(range.minCm - value, value - range.maxCm, 0);
     const beyond = value > circumference + 1e-8 || distance > range.toleranceCm;
     dimensionsUsed.push(dimension);
     totalWeight += weight;
-    incompatible ||= beyond;
+    incompatible ||= actual && beyond;
     withinToleranceOnly ||= distance > 0;
     const score = beyond
       ? 0
       : distance === 0
         ? 1
         : 1 - (0.5 * distance) / range.toleranceCm;
+    dimensionScores[dimension] = score;
     weighted += weight * score;
   }
   const status = incompatible
@@ -60,6 +67,8 @@ export function scoreSize(body, fit, garment) {
     status,
     compatibilityScore: totalWeight ? weighted / totalWeight : 0,
     dimensionsUsed,
+    dimensionScores,
+    actualCount,
     limitations,
   };
 }
@@ -69,10 +78,17 @@ export function popularityScore(count, max) {
 export function hybridScore(compatibility, popularity, alpha, beta) {
   return alpha * compatibility + beta * popularity;
 }
-const algorithmVersion = "hybrid-1";
+const algorithmVersion = "hybrid-2";
 export const recommendationRoutes = Router();
 recommendationRoutes.post("/", limit(30), async (req, res) => {
-  const input = inputSchema.parse(req.body);
+  const input = inputSchema
+    .refine(
+      (v) => v.bustCm != null || (v.heightCm != null && v.weightKg != null),
+      "Provide height and weight or actual bust",
+    )
+    .parse(req.body);
+  const resolved = resolveMeasurements(input);
+  const body = resolved.effectiveMeasurements;
   const { id: sessionId } = await requireAnonymous(req);
   const [rows, popularity] = await Promise.all([
     db.dress.findMany({
@@ -80,7 +96,7 @@ recommendationRoutes.post("/", limit(30), async (req, res) => {
         ...publicDress,
         ...readyDress,
         categoryId: input.categoryId,
-        measurements: { some: { bustCm: { gte: input.bustCm } } },
+        measurements: { some: {} },
       },
       select: {
         id: true,
@@ -88,7 +104,7 @@ recommendationRoutes.post("/", limit(30), async (req, res) => {
         slug: true,
         images: { ...catalogImages, take: 1 },
         measurements: {
-          where: { bustCm: { gte: input.bustCm } },
+          where: {},
           select: {
             id: true,
             sizeLabel: true,
@@ -116,7 +132,12 @@ recommendationRoutes.post("/", limit(30), async (req, res) => {
         .flatMap(({ bodyFit, ...measurement }) => {
           const fit = bodyFitSchema.safeParse(bodyFit);
           if (!fit.success) return [];
-          const score = scoreSize(input, fit.data, measurement);
+          const score = scoreSize(
+            body,
+            fit.data,
+            measurement,
+            resolved.measurementSources,
+          );
           return score.status === "compatible" ||
             score.status === "potentially_compatible"
             ? [{ ...score, measurement }]
@@ -134,6 +155,7 @@ recommendationRoutes.post("/", limit(30), async (req, res) => {
         {
           ...dress,
           ...best,
+          measurementSources: resolved.measurementSources,
           catalogImage: images[0] ?? null,
           popularityScore: popularity,
           finalScore: hybridScore(
@@ -144,8 +166,8 @@ recommendationRoutes.post("/", limit(30), async (req, res) => {
           ),
           reason:
             best.status === "compatible"
-              ? "All measured dimensions are in the supported range"
-              : "Available dimensions meet size eligibility with tolerance or incomplete data",
+              ? "Seluruh ukuran aktual berada dalam rentang gaun."
+              : `Ukuran ${best.measurement.sizeLabel}. ${["bust", "waist", "hip"].map((key) => ({ bust: "Dada", waist: "Pinggang", hip: "Pinggul" })[key] + ": " + (resolved.measurementSources[key + "Cm"] === "estimated" ? "estimasi, perlu konfirmasi" : best.dimensionScores[key] === 1 ? "dalam rentang" : "dalam toleransi")).join(". ")}.`,
         },
       ];
     })
@@ -167,6 +189,14 @@ recommendationRoutes.post("/", limit(30), async (req, res) => {
         dressId: result.id,
         dressMeasurementId: result.measurement.id,
         rank: result.rank,
+        metadata: {
+          dimensionScores: result.dimensionScores,
+          measurementSources: resolved.measurementSources,
+          actualCount: result.actualCount,
+          status: result.status,
+          weights,
+          sizeLabel: result.measurement.sizeLabel,
+        },
         finalScore: result.finalScore,
         popularityScore: result.popularityScore,
         compatibilityScore: result.compatibilityScore,

@@ -10,7 +10,15 @@ export const anchorNames = [
   "hem",
 ] as const;
 export type Anchor = (typeof anchorNames)[number];
-export type Anchors = Record<Anchor, Point>;
+export type RegionalAnchor =
+  | "bustLeft"
+  | "bustRight"
+  | "waistLeft"
+  | "waistRight"
+  | "hipLeft"
+  | "hipRight";
+export type Anchors = Record<Anchor, Point> &
+  Partial<Record<RegionalAnchor, Point>>;
 export const anchorLabels: Record<Anchor, string> = {
   neck: "Leher",
   shoulderLeft: "Bahu kiri",
@@ -59,6 +67,7 @@ export interface Dress {
   name: string;
   slug: string;
   description: string | null;
+  silhouette?: string;
   categoryId: number;
   category?: Category;
   status: Status;
@@ -67,6 +76,7 @@ export interface Dress {
   fittingReady?: boolean;
 }
 export interface Fitting {
+  silhouette?: string;
   dressId: number;
   fittingReady: boolean;
   image: DressImage;
@@ -84,7 +94,7 @@ export interface AnchorRecord {
 export interface Body {
   heightCm: number;
   weightKg: number;
-  bustCm: number;
+  bustCm?: number;
   waistCm?: number;
   hipCm?: number;
 }
@@ -110,7 +120,9 @@ export interface Avatar {
   };
   coordinateSystem: { viewBox: [number, number, number, number] };
   anchorPoints: Record<AvatarAnchor, Point>;
-  estimatedMeasurements: { waistCm?: number; hipCm?: number };
+  effectiveMeasurements: { bustCm: number; waistCm: number; hipCm: number };
+  measurementSources: Record<string, "actual" | "estimated">;
+  estimatedMeasurements: { bustCm?: number; waistCm?: number; hipCm?: number };
   algorithmVersion: string;
 }
 export interface Recommendation {
@@ -124,6 +136,7 @@ export interface Recommendation {
   compatibilityScore: number;
   popularityScore: number;
   finalScore: number;
+  reason: string;
   dimensionsUsed: string[];
   limitations: string[];
 }

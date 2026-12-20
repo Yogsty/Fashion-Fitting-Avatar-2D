@@ -13,7 +13,7 @@ export async function downloadStage(svg: SVGSVGElement) {
       reader.onerror = reject;
       reader.readAsDataURL(data);
     });
-    image.setAttribute("href", src);
+    for (const element of clone.querySelectorAll("image")) element.setAttribute("href", src);
   }
   const { width, height } = svg.viewBox.baseVal;
   const scale = 1600 / Math.max(width, height);
@@ -42,7 +42,7 @@ export async function downloadStage(svg: SVGSVGElement) {
     const pngUrl = URL.createObjectURL(png);
     const link = document.createElement("a");
     link.href = pngUrl;
-    link.download = "fitting-siluet.png";
+    link.download = "fitting-beauty-glam-by-alviqa.png";
     link.click();
     setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
   } finally {

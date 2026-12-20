@@ -1,4 +1,29 @@
 import type { Anchors, Avatar, Point } from "./types";
+
+export function shoulderCurves(avatar: Avatar) {
+  const g = avatar.geometry;
+  const y = avatar.anchorPoints.shoulderLeft[1];
+  return [-1, 1].map(
+    (side) =>
+      [
+        [g.centerX + side * (g.neckWidth / 2 + 1), y - 14],
+        [g.centerX + (side * g.shoulderWidth) / 2, y - 11],
+        [g.centerX + (side * g.shoulderWidth) / 2, y + 8],
+      ] as Point[],
+  );
+}
+
+export function shoulderContact(avatar: Avatar, x: number): Point {
+  const curve = shoulderCurves(avatar)[x < avatar.geometry.centerX ? 0 : 1];
+  const [a, b, c] = curve;
+  const clamped = Math.min(
+    Math.max(x, Math.min(a[0], c[0])),
+    Math.max(a[0], c[0]),
+  );
+  // The quadratic has its control point at the outer shoulder's X coordinate.
+  const t = 1 - Math.sqrt(Math.max(0, (clamped - c[0]) / (a[0] - c[0])));
+  return [clamped, (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * b[1] + t * t * c[1]];
+}
 export function align(
   avatar: Avatar,
   points: Anchors,
@@ -63,6 +88,7 @@ export function mannequin(a: Avatar) {
     hw = g.hipWidth / 2;
   const headH = neck - g.headTop - 9,
     headW = g.headWidth / 2;
+  const [leftShoulder, rightShoulder] = shoulderCurves(a);
   const torso = [
     "M",
     x - nw,
@@ -70,13 +96,10 @@ export function mannequin(a: Avatar) {
     "L",
     x + nw,
     neck - 13,
-    x + nw + 1,
-    sh - 14,
+    ...rightShoulder[0],
     "Q",
-    x + sw,
-    sh - 11,
-    x + sw,
-    sh + 8,
+    ...rightShoulder[1],
+    ...rightShoulder[2],
     "Q",
     x + bw + 1,
     bust - 14,
@@ -115,13 +138,10 @@ export function mannequin(a: Avatar) {
     "Q",
     x - bw - 1,
     bust - 14,
-    x - sw,
-    sh + 8,
+    ...leftShoulder[2],
     "Q",
-    x - sw,
-    sh - 11,
-    x - nw - 1,
-    sh - 14,
+    ...leftShoulder[1],
+    ...leftShoulder[0],
     "Z",
   ].join(" ");
   const head = [
@@ -212,7 +232,7 @@ export function mannequin(a: Avatar) {
       sx + sign * 35,
       hip + 58,
     ].join(" ");
-    return { leg, arm };
+    return { leg, arm, hand: [sx + sign * 35, hip + 58] };
   });
   return { torso, head, limbs, foot: p.ankleLeft[1] + 17 };
 }

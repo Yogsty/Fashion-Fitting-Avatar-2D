@@ -7,6 +7,107 @@
   },
   "servers": [{ "url": "http://localhost:5000" }],
   "paths": {
+  "/feedback": {
+    "post": {
+      "summary": "/feedback",
+      "responses": {
+        "200": {
+          "description": "Successful response"
+        }
+      }
+    }
+  },
+  "/admin/datasets": {
+    "get": {
+      "summary": "/admin/datasets",
+      "responses": {
+        "200": {
+          "description": "Successful response"
+        }
+      },
+      "security": [
+        {
+          "AdminCookie": []
+        }
+      ]
+    }
+  },
+  "/admin/datasets/{type}": {
+    "get": {
+      "summary": "/admin/datasets/{type}",
+      "responses": {
+        "200": {
+          "description": "Successful response"
+        }
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "catalog",
+              "activity",
+              "recommendations"
+            ]
+          }
+        }
+      ],
+      "security": [
+        {
+          "AdminCookie": []
+        }
+      ]
+    }
+  },
+  "/admin/datasets/{type}/export": {
+    "get": {
+      "summary": "/admin/datasets/{type}/export",
+      "responses": {
+        "200": {
+          "description": "Successful response"
+        }
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "type",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "catalog",
+              "activity",
+              "recommendations"
+            ]
+          }
+        }
+      ],
+      "security": [
+        {
+          "AdminCookie": []
+        }
+      ]
+    }
+  },
+  "/admin/analytics/preferences": {
+    "get": {
+      "summary": "/admin/analytics/preferences",
+      "responses": {
+        "200": {
+          "description": "Successful response"
+        }
+      },
+      "security": [
+        {
+          "AdminCookie": []
+        }
+      ]
+    }
+  }
+,
     "/health": {
       "get": {
         "summary": "Check backend and MySQL",
@@ -2261,7 +2362,7 @@
             ]
           }
         },
-        "required": ["heightCm", "weightKg", "bustCm"],
+        "required": ["heightCm", "weightKg"],
         "additionalProperties": false
       },
       "RecommendationInput": {
@@ -2294,7 +2395,7 @@
             "default": 12
           }
         },
-        "required": ["bustCm"],
+        "anyOf": [{"required":["heightCm","weightKg"]},{"required":["bustCm"]}],
         "additionalProperties": false
       },
       "EventInput": {

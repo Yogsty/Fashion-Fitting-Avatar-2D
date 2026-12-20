@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { Router } from "express";
+import { resolveMeasurements } from "./measurements.js";
 import { ok } from "../http.js";
 export const bodyFields = {
-  bustCm: z.number().min(45).max(210),
+  bustCm: z.number().min(45).max(210).nullish(),
   waistCm: z.number().min(40).max(210).nullish(),
   hipCm: z.number().min(45).max(230).nullish(),
 };
@@ -14,9 +15,9 @@ export const avatarInput = z.strictObject({
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 const lerp = (a, b, t) => a + (b - a) * t;
 export function avatarPreview(input) {
-  const { heightCm, weightKg, bustCm } = input;
-  const waistCm = input.waistCm ?? clamp(bustCm * 0.81, 40, 210);
-  const hipCm = input.hipCm ?? clamp(bustCm * 1.07, 45, 230);
+  const resolved = resolveMeasurements(input);
+  const { heightCm, weightKg } = input;
+  const { bustCm, waistCm, hipCm } = resolved.effectiveMeasurements;
   const t = (heightCm - 120) / 100;
   const depthRatio = lerp(
     0.62,
@@ -43,21 +44,13 @@ export function avatarPreview(input) {
   const y = (short, tall) => lerp(headTop, ankleY, lerp(short, tall, t));
   return {
     input,
-    algorithmVersion: "avatar-1",
+    algorithmVersion: "avatar-2",
     coordinateSystem: {
       viewBox: [0, 0, 300, 700],
       origin: "top-left",
       units: "svg-user-unit",
     },
-    measurementSources: {
-      bustCm: "actual",
-      waistCm: input.waistCm == null ? "estimated" : "actual",
-      hipCm: input.hipCm == null ? "estimated" : "actual",
-    },
-    estimatedMeasurements: {
-      ...(input.waistCm == null && { waistCm }),
-      ...(input.hipCm == null && { hipCm }),
-    },
+    ...resolved,
     geometry: {
       centerX: 150,
       headTop,
@@ -69,6 +62,25 @@ export function avatarPreview(input) {
       neckWidth: lerp(25, 32, t),
       upperArmWidth: lerp(22, 32, t),
       thighWidth: clamp(hipWidth * 0.42, 24, 78),
+    },
+    contour: [
+      [y(0.28, 0.25), bustWidth],
+      [y(0.39, 0.36), waistWidth],
+      [y(0.5, 0.47), hipWidth],
+    ],
+    bodyContours: {
+      left: [
+        [150 - shoulderWidth / 2, y(0.19, 0.16)],
+        [150 - bustWidth / 2, y(0.28, 0.25)],
+        [150 - waistWidth / 2, y(0.39, 0.36)],
+        [150 - hipWidth / 2, y(0.5, 0.47)],
+      ],
+      right: [
+        [150 + shoulderWidth / 2, y(0.19, 0.16)],
+        [150 + bustWidth / 2, y(0.28, 0.25)],
+        [150 + waistWidth / 2, y(0.39, 0.36)],
+        [150 + hipWidth / 2, y(0.5, 0.47)],
+      ],
     },
     anchorPoints: {
       neck: [150, y(0.15, 0.12)],

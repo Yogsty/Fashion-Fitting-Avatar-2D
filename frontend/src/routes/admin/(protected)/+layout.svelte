@@ -49,6 +49,9 @@
       icon: ChartNoAxesCombined,
     },
     {
+      href: "/admin/datasets", route: "/admin/(protected)/datasets", name: "Dataset", icon: Grid2X2,
+    },
+    {
       href: "/admin/settings",
       route: "/admin/(protected)/settings",
       name: "Pengaturan",
@@ -143,8 +146,8 @@
     padding: 0.4rem 0.65rem;
   }
   .admin-wordmark {
-    font: 700 2.65rem/0.9 var(--serif);
-    letter-spacing: -0.085em;
+    font: 700 1.8rem/1 var(--serif);
+    letter-spacing: -0.045em;
   }
   .admin-wordmark span {
     color: var(--wine);

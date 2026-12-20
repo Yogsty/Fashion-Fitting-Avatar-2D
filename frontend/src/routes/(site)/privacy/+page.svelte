@@ -13,7 +13,9 @@
   </p>
   <p class="lede">
     Cookie anonim mengaitkan aktivitas membuka dan mencoba gaun. Riwayat
-    rekomendasi memuat pilihan dan skor gaun tanpa menyimpan angka ukuran tubuh.
-    Cookie admin digunakan untuk autentikasi pengelola.
+    rekomendasi memuat pilihan, sumber ukuran dan skor gaun tanpa menyimpan
+    angka ukuran tubuh. Feedback opsional disimpan terkait sesi dan gaun untuk
+    evaluasi layanan, mengikuti retensi aktivitas yang saat ini 90 hari. Cookie
+    admin digunakan untuk autentikasi pengelola.
   </p>
 </section>

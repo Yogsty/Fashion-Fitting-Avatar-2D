@@ -81,13 +81,13 @@
   .bar {
     min-height: 74px;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 1.3rem;
   }
   .wordmark {
-    font: 700 2.65rem/0.83 var(--serif);
-    letter-spacing: -0.085em;
+    font: 700 clamp(1.35rem, 2.6vw, 2.3rem) / 1 var(--serif);
+    letter-spacing: -0.045em;
     justify-self: start;
   }
   .wordmark span {
@@ -150,7 +150,7 @@
   @media (max-width: 700px) {
     .bar {
       min-height: 65px;
-      grid-template-columns: 1fr auto auto;
+      grid-template-columns: minmax(0, 1fr) auto auto;
       gap: 0.6rem;
     }
     .mobile {
